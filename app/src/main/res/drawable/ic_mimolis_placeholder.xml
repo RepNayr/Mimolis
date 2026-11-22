@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="180dp"
+    android:height="180dp"
+    android:viewportWidth="100"
+    android:viewportHeight="100">
+
+    <!-- Dark container circle -->
+    <path
+        android:fillColor="@color/surface_dark"
+        android:strokeColor="@color/border_monochrome"
+        android:strokeWidth="2"
+        android:pathData="M 50,50 m -45,0 a 45,45 0 1,0 90,0 a 45,45 0 1,0 -90,0" />
+
+    <!-- Minimalist 'M' Monogram in Silver/White -->
+    <path
+        android:fillColor="@color/text_primary"
+        android:pathData="M 30,70 L 30,30 L 42,30 L 50,48 L 58,30 L 70,30 L 70,70 L 61,70 L 61,43.5 L 53.5,60 L 46.5,60 L 39,43.5 L 39,70 Z" />
+
+</vector>

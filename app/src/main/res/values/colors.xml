@@ -2,4 +2,15 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+    <!-- Mimolis Strict Dark Monochrome Palette -->
+    <color name="bg_main">#FF191817</color>
+    <color name="surface_dark">#FF242322</color>
+    <color name="surface_secondary">#FF30302F</color>
+    <color name="surface_light">#FFD8D8D8</color>
+    <color name="text_primary">#FFF2F2F2</color>
+    <color name="text_secondary">#FFA49D96</color>
+    <color name="border_monochrome">#FF666666</color>
+    <color name="status_granted">#FFD8D8D8</color>
+    <color name="overlay_dark">#CC191817</color>
 </resources>
