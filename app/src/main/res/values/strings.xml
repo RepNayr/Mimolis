@@ -1,10 +1,11 @@
 <resources>
     <string name="app_name">Mimolis</string>
     <string name="onboarding_slide_label">// ROOT //</string>
-    <string name="onboarding_japanese">開発者より</string>
+    <string name="onboarding_japanese">開発者より • システム起動</string>
     <string name="onboarding_title">MIMOLIS</string>
     <string name="onboarding_subtitle">BY REEP</string>
-    <string name="onboarding_description">Developed by Reep Malefitz\nBeginner below Beginner\n\nVersion 1.0.0\nBuild 2026</string>
+    <string name="onboarding_developer_info">Developed by Reep Malefitz\nBeginner below Beginner</string>
+    <string name="onboarding_version_build">Version 1.0.0 / Build 2026</string>
     <string name="onboarding_status">[ ACCESS GRANTED ]</string>
     <string name="onboarding_start">START</string>
 </resources>

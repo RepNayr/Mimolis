@@ -29,7 +29,7 @@ import androidx.core.graphics.toColorInt
  * - Soft-Square 6dp corner radius.
  * - Horizontal 4-stop LinearGradient background (#484745 -> #747370 -> #898885 -> #BDBBB7).
  * - Static Gentle Satin Sheen lighting bias at upper surface.
- * - Animated Satin Sweep diagonal silver light band (1400ms sweep, 2600ms pause) that continues moving smoothly even while pressed/held down.
+ * - Animated Satin Sweep diagonal silver light band (1400ms sweep, 1000ms pause) that continues moving smoothly even while pressed/held down.
  * - Robust press state lifecycle (dispatches long press, drag release, focus change, and disable reset).
  * - Soft Press + Arrow Motion physics (180ms, 2dp button down, 4dp arrow right, surface darkening, depth compression).
  * - Proxime typography & Slim Arrow vector icon with 17dp gap.
