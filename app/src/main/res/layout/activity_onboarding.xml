@@ -87,7 +87,7 @@
                 android:layout_marginTop="14dp"
                 android:alpha="0"
                 android:translationY="8dp"
-                android:fontFamily="@font/shaxizor"
+                android:fontFamily="@font/fightingspirit2bold"
                 android:letterSpacing="0.2"
                 android:text="@string/onboarding_slide_label"
                 android:textColor="@color/white"
@@ -114,7 +114,7 @@
                 app:layout_constraintTop_toBottomOf="@id/tvLabel"
                 app:layout_constraintBottom_toTopOf="@id/tvTitle" />
 
-            <!-- 4. BRAND TITLE (MIMOLIS 38sp Proxime) -->
+            <!-- 4. BRAND TITLE (MIMOLIS 30sp Proxime) -->
             <com.mimolis.app.GradientTextView
                 android:id="@+id/tvTitle"
                 android:layout_width="0dp"
@@ -124,11 +124,12 @@
                 android:translationY="8dp"
                 android:fontFamily="@font/proxime"
                 android:gravity="center"
-                android:letterSpacing="0.06"
+                android:letterSpacing="0.02"
                 android:maxLines="1"
                 android:singleLine="true"
+                android:ellipsize="none"
                 android:text="@string/onboarding_title"
-                android:textSize="38sp"
+                android:textSize="30sp"
                 app:gtv_startColor="#FFFFFF"
                 app:gtv_centerColor="#D8D8D8"
                 app:gtv_endColor="#FFFFFF"
@@ -179,7 +180,7 @@
                 app:layout_constraintTop_toBottomOf="@id/tvSubtitle"
                 app:layout_constraintBottom_toTopOf="@id/tvVersionBuild" />
 
-            <!-- 7. VERSION & BUILD (Nasalization Muted Gray) -->
+            <!-- 7. VERSION & BUILD (Fighting Spirit 2 Bold Muted Gray) -->
             <TextView
                 android:id="@+id/tvVersionBuild"
                 android:layout_width="wrap_content"
@@ -187,7 +188,7 @@
                 android:layout_marginTop="12dp"
                 android:alpha="0"
                 android:translationY="4dp"
-                android:fontFamily="@font/nasalization_rg"
+                android:fontFamily="@font/fightingspirit2bold"
                 android:gravity="center"
                 android:text="@string/onboarding_version_build"
                 android:textColor="@color/text_secondary"

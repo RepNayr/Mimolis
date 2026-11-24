@@ -40,7 +40,7 @@ class SystemBootEmblemView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
 
     // Logo Drawable
-    private var logoDrawable: Drawable? = ContextCompat.getDrawable(context, R.drawable.ic_mimolis_placeholder)
+    private var logoDrawable: Drawable? = ContextCompat.getDrawable(context, R.drawable.logo_apk)
 
     // Animation progress states
     private var ringProgress = 0f        // 0f to 1f (draw-on angle fraction)
