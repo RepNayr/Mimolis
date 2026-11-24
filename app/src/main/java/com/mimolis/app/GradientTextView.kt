@@ -1,13 +1,15 @@
 package com.mimolis.app
 
+import android.animation.ValueAnimator
 import android.content.Context
 import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.util.AttributeSet
+import android.view.animation.AccelerateDecelerateInterpolator
 import androidx.appcompat.widget.AppCompatTextView
 
 /**
- * Custom TextView for static horizontal text glyph gradient rendering in Mimolis onboarding.
+ * Custom TextView for text glyph gradient rendering and light shine animation in Mimolis onboarding.
  */
 class GradientTextView @JvmOverloads constructor(
     context: Context,
@@ -18,6 +20,10 @@ class GradientTextView @JvmOverloads constructor(
     private var startColor: Int = 0xFFFFFFFF.toInt()
     private var centerColor: Int = 0xFFD8D8D8.toInt()
     private var endColor: Int = 0xFFFFFFFF.toInt()
+
+    private var shineProgress = 0f
+    private var isShining = false
+    private var shineAnimator: ValueAnimator? = null
 
     init {
         setSingleLine(true)
@@ -38,6 +44,23 @@ class GradientTextView @JvmOverloads constructor(
         this.endColor = end
         updateShader()
         invalidate()
+    }
+
+    fun startLightShineAnimation(duration: Long = 650L) {
+        shineAnimator?.cancel()
+        isShining = true
+        shineProgress = 0f
+
+        shineAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
+            this.duration = duration
+            interpolator = AccelerateDecelerateInterpolator()
+            addUpdateListener { anim ->
+                shineProgress = anim.animatedValue as Float
+                updateShader()
+                invalidate()
+            }
+            start()
+        }
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
@@ -61,12 +84,24 @@ class GradientTextView @JvmOverloads constructor(
         val startX = if (viewWidth > textWidth) (viewWidth - textWidth) / 2f else 0f
         val endX = startX + textWidth
 
-        val shader = LinearGradient(
-            startX, 0f, endX, 0f,
-            intArrayOf(startColor, centerColor, endColor),
-            floatArrayOf(0.0f, 0.5f, 1.0f),
-            Shader.TileMode.CLAMP
-        )
+        val shader = if (isShining) {
+            val totalSpan = textWidth * 2.2f
+            val currentOffset = -textWidth * 0.6f + (shineProgress * totalSpan)
+            LinearGradient(
+                startX + currentOffset, 0f, startX + currentOffset + textWidth * 0.8f, 0f,
+                intArrayOf(startColor, 0xFFFFFFFF.toInt(), 0xFFFFFFFF.toInt(), centerColor, endColor),
+                floatArrayOf(0.0f, 0.35f, 0.65f, 0.85f, 1.0f),
+                Shader.TileMode.CLAMP
+            )
+        } else {
+            LinearGradient(
+                startX, 0f, endX, 0f,
+                intArrayOf(startColor, centerColor, endColor),
+                floatArrayOf(0.0f, 0.5f, 1.0f),
+                Shader.TileMode.CLAMP
+            )
+        }
+
         paint.shader = shader
     }
 }

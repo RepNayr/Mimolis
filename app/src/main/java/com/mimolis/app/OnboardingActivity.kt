@@ -248,7 +248,8 @@ class OnboardingActivity : AppCompatActivity() {
 
         // Group 1 duration = 450ms. Wait 200ms -> Group 2 starts at 650ms
         mainHandler.postDelayed({
-            // Group 2 — Brand Sequence
+            // Group 2 — Brand Sequence (MIMOLIS bright light shine triggers simultaneously)
+            tvTitle.startLightShineAnimation(650L)
             animatePrimaryElement(tvTitle, 8.dpToPx().toFloat(), 400L) {
                 animateCompanionElement(tvSubtitle, 4.dpToPx().toFloat(), 300L)
             }
