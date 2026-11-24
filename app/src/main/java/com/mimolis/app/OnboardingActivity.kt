@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.View
+import android.view.animation.DecelerateInterpolator
 import android.widget.TextView
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
@@ -24,16 +25,30 @@ import androidx.media3.common.Player
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 
+/**
+ * OnboardingActivity for Mimolis.
+ * Coordinates System Boot Emblem, Soft Center Spotlight, Cinematic Typography, and Media3 ExoPlayer background.
+ */
 class OnboardingActivity : AppCompatActivity() {
 
     private var player: ExoPlayer? = null
     private lateinit var videoBackground: PlayerView
-    private lateinit var btnStart: StartButton
     private lateinit var rootLayout: View
     private lateinit var contentContainer: View
+    private lateinit var spotlightView: SpotlightView
+
+    private lateinit var bootEmblem: SystemBootEmblemView
+    private lateinit var tvLabel: TextView
+    private lateinit var tvJapanese: TextView
+    private lateinit var tvTitle: GradientTextView
+    private lateinit var tvSubtitle: GradientTextView
+    private lateinit var tvDescription: TextView
     private lateinit var tvVersionBuild: TextView
+    private lateinit var tvFooterStatus: TextView
+    private lateinit var btnStart: StartButton
 
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val easeOutInterpolator = DecelerateInterpolator()
 
     private var savedPosition: Long = 0L
     private var isFirstFrameRendered = false
@@ -46,7 +61,6 @@ class OnboardingActivity : AppCompatActivity() {
 
     private val recoveryTimeoutRunnable = Runnable {
         if (isRecovering && !isFirstFrameRendered) {
-            // Recovery failed to render frame in 2 seconds -> Stay in Silent Dark Hold
             isRecovering = false
             videoBackground.alpha = 0f
             player?.volume = 0f
@@ -55,17 +69,12 @@ class OnboardingActivity : AppCompatActivity() {
 
     private val audioFocusChangeListener = AudioManager.OnAudioFocusChangeListener { focusChange ->
         when (focusChange) {
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
-                // Adaptive Audio Ducking: reduce to 5%
-                player?.volume = 0.05f
-            }
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> player?.volume = 0.05f
             AudioManager.AUDIOFOCUS_GAIN -> {
-                // Restore normal 30% volume
                 isAudioFocused = true
                 player?.volume = 0.30f
             }
             AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
-                // Permanent/temporary loss: mute audio (video continues playing)
                 isAudioFocused = false
                 player?.volume = 0f
             }
@@ -75,7 +84,6 @@ class OnboardingActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // Dark system bars with light icons (#191817)
         enableEdgeToEdge(
             statusBarStyle = SystemBarStyle.dark(Color.parseColor("#191817")),
             navigationBarStyle = SystemBarStyle.dark(Color.parseColor("#191817"))
@@ -86,17 +94,26 @@ class OnboardingActivity : AppCompatActivity() {
 
         initViews()
         setupWindowInsets()
-        setupVersionInfo()
         setupVideo()
         setupButtons()
+        setupLayoutListenerAndStartSequence()
     }
 
     private fun initViews() {
         rootLayout = findViewById(R.id.rootLayout)
         contentContainer = findViewById(R.id.contentContainer)
         videoBackground = findViewById(R.id.videoBackground)
-        btnStart = findViewById(R.id.btnStart)
+        spotlightView = findViewById(R.id.spotlightView)
+
+        bootEmblem = findViewById(R.id.bootEmblem)
+        tvLabel = findViewById(R.id.tvLabel)
+        tvJapanese = findViewById(R.id.tvJapanese)
+        tvTitle = findViewById(R.id.tvTitle)
+        tvSubtitle = findViewById(R.id.tvSubtitle)
+        tvDescription = findViewById(R.id.tvDescription)
         tvVersionBuild = findViewById(R.id.tvVersionBuild)
+        tvFooterStatus = findViewById(R.id.tvFooterStatus)
+        btnStart = findViewById(R.id.btnStart)
     }
 
     private fun setupWindowInsets() {
@@ -112,17 +129,13 @@ class OnboardingActivity : AppCompatActivity() {
         }
     }
 
-    private fun setupVersionInfo() {
-        tvVersionBuild.text = getString(R.string.onboarding_version_build)
-    }
-
     private fun setupVideo() {
         val exoPlayer = ExoPlayer.Builder(this).build()
         val videoUri = "android.resource://$packageName/${R.raw.intro}".toUri()
         exoPlayer.setMediaItem(MediaItem.fromUri(videoUri))
         exoPlayer.repeatMode = Player.REPEAT_MODE_ALL
         exoPlayer.playbackParameters = exoPlayer.playbackParameters.withSpeed(1.0f)
-        exoPlayer.volume = 0.30f // Approved 30% volume
+        exoPlayer.volume = 0.30f
 
         exoPlayer.addListener(object : Player.Listener {
             override fun onRenderedFirstFrame() {
@@ -131,7 +144,6 @@ class OnboardingActivity : AppCompatActivity() {
                     isRecovering = false
                     mainHandler.removeCallbacks(recoveryTimeoutRunnable)
 
-                    // Soft Reveal: 250ms fade in
                     videoBackground.animate()
                         .alpha(1f)
                         .setDuration(250L)
@@ -148,7 +160,6 @@ class OnboardingActivity : AppCompatActivity() {
                 newPosition: Player.PositionInfo,
                 reason: Int
             ) {
-                // Loop transition animation: Fade out 150ms -> Hold 80ms -> Fade in 150ms
                 if (reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION) {
                     performLoopTransition()
                 }
@@ -165,7 +176,6 @@ class OnboardingActivity : AppCompatActivity() {
     }
 
     private fun performLoopTransition() {
-        // Visual loop transition: only video background transitions (150ms fade out, 80ms dark hold, 150ms fade in)
         videoBackground.animate()
             .alpha(0f)
             .setDuration(150L)
@@ -184,15 +194,11 @@ class OnboardingActivity : AppCompatActivity() {
 
     private fun handlePlayerError() {
         if (!hasAttemptedRecovery) {
-            // Automatic Recovery: Attempt 1 retry after 500ms delay
             hasAttemptedRecovery = true
             isRecovering = true
             isFirstFrameRendered = false
-
             videoBackground.alpha = 0f
             player?.volume = 0f
-
-            // Save position
             savedPosition = player?.currentPosition ?: 0L
 
             mainHandler.postDelayed({
@@ -201,15 +207,136 @@ class OnboardingActivity : AppCompatActivity() {
                     p.prepare()
                     p.play()
                 }
-                // Set 2-second timeout for first frame rendering
                 mainHandler.postDelayed(recoveryTimeoutRunnable, 2000L)
             }, 500L)
         } else {
-            // Recovery failed -> Silent Dark Hold
             isRecovering = false
             videoBackground.alpha = 0f
             player?.volume = 0f
         }
+    }
+
+    private fun setupLayoutListenerAndStartSequence() {
+        contentContainer.post {
+            if (isFinishing || isDestroyed) return@post
+
+            // Anchor Spotlight to Brand Group bounds (tvTitle + tvSubtitle)
+            val brandCenterX = (tvTitle.left + tvTitle.right) / 2f
+            val brandCenterY = (tvTitle.top + tvSubtitle.bottom) / 2f
+            val brandWidth = maxOf(tvTitle.width.toFloat(), tvSubtitle.width.toFloat())
+            val brandHeight = (tvSubtitle.bottom - tvTitle.top).toFloat()
+
+            spotlightView.anchorToBrandBounds(brandCenterX, brandCenterY, brandWidth, brandHeight)
+
+            // Start System Boot Emblem Animation Sequence
+            bootEmblem.setOnAnimationCompleteListener {
+                // Breathing Space Delay: 150ms after light sweep afterglow
+                mainHandler.postDelayed({
+                    startCinematicTypographySequence()
+                }, 150L)
+            }
+
+            bootEmblem.startBootSequence()
+        }
+    }
+
+    private fun startCinematicTypographySequence() {
+        // Group 1 — Label Sequence
+        animatePrimaryElement(tvLabel, 8.dpToPx().toFloat(), 400L) {
+            animateCompanionElement(tvJapanese, 4.dpToPx().toFloat(), 300L)
+        }
+
+        // Group 1 duration = 450ms. Wait 200ms -> Group 2 starts at 650ms
+        mainHandler.postDelayed({
+            // Group 2 — Brand Sequence
+            animatePrimaryElement(tvTitle, 8.dpToPx().toFloat(), 400L) {
+                animateCompanionElement(tvSubtitle, 4.dpToPx().toFloat(), 300L)
+            }
+        }, 650L)
+
+        // Group 2 duration = 450ms. Wait 200ms -> Group 3 starts at 1300ms
+        mainHandler.postDelayed({
+            // Group 3 — Information Sequence
+            animatePrimaryElement(tvDescription, 8.dpToPx().toFloat(), 400L) {
+                animateCompanionElement(tvVersionBuild, 4.dpToPx().toFloat(), 300L)
+            }
+        }, 1300L)
+
+        // Group 3 duration = 450ms. Wait 200ms -> Group 4 starts at 1950ms
+        mainHandler.postDelayed({
+            // Group 4 — Entry Sequence (ACCESS GRANTED first)
+            animatePrimaryElement(tvFooterStatus, 8.dpToPx().toFloat(), 400L) {
+                // Wait 200ms after ACCESS GRANTED finishes (400ms + 200ms = 600ms) -> START enters
+                mainHandler.postDelayed({
+                    animatePrimaryElement(btnStart, 8.dpToPx().toFloat(), 400L) {
+                        // Start START Satin Sweep after entrance
+                        btnStart.startSatinSweepAfterEntrance()
+                    }
+                }, 200L)
+            }
+        }, 1950L)
+    }
+
+    private fun animatePrimaryElement(
+        view: View,
+        riseDistance: Float,
+        duration: Long,
+        onCompanionStart: (() -> Unit)? = null
+    ) {
+        view.translationY = riseDistance
+        view.alpha = 0f
+        view.animate()
+            .translationY(0f)
+            .alpha(1f)
+            .setDuration(duration)
+            .setInterpolator(easeOutInterpolator)
+            .start()
+
+        if (onCompanionStart != null) {
+            mainHandler.postDelayed({
+                onCompanionStart.invoke()
+            }, 150L) // Companion starts 150ms after primary begins
+        }
+    }
+
+    private fun animateCompanionElement(
+        view: View,
+        riseDistance: Float,
+        duration: Long
+    ) {
+        view.translationY = riseDistance
+        view.alpha = 0f
+        view.animate()
+            .translationY(0f)
+            .alpha(1f)
+            .setDuration(duration)
+            .setInterpolator(easeOutInterpolator)
+            .start()
+    }
+
+    private fun setupButtons() {
+        btnStart.setOnClickListener {
+            btnStart.isEnabled = false
+            player?.volume = 0f
+
+            contentContainer.animate()
+                .alpha(0f)
+                .setDuration(200L)
+                .withEndAction {
+                    navigateToMain()
+                }
+                .start()
+        }
+    }
+
+    private fun navigateToMain() {
+        player?.stop()
+        player?.release()
+        player = null
+        abandonAudioFocus()
+
+        startActivity(Intent(this, MainActivity::class.java))
+        finish()
     }
 
     private fun requestAudioFocus() {
@@ -254,38 +381,8 @@ class OnboardingActivity : AppCompatActivity() {
         isAudioFocused = false
     }
 
-    private fun setupButtons() {
-        btnStart.setOnClickListener {
-            // Prevent repeated taps
-            btnStart.isEnabled = false
-
-            // 1. Immediately stop audio
-            player?.volume = 0f
-
-            // 2. Perform 200ms screen fade-out animation and navigate to MainActivity
-            contentContainer.animate()
-                .alpha(0f)
-                .setDuration(200L)
-                .withEndAction {
-                    navigateToMain()
-                }
-                .start()
-        }
-    }
-
-    private fun navigateToMain() {
-        player?.stop()
-        player?.release()
-        player = null
-        abandonAudioFocus()
-
-        startActivity(Intent(this, MainActivity::class.java))
-        finish()
-    }
-
     override fun onPause() {
         super.onPause()
-        // Save position & pause video/audio on foreground loss
         player?.let { p ->
             savedPosition = p.currentPosition
             p.pause()

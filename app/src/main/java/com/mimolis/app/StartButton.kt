@@ -23,17 +23,15 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.toColorInt
 
 /**
- * Custom Redesigned START Button for Mimolis Onboarding.
+ * Custom START Button for Mimolis Onboarding.
  * 
- * Features:
- * - Soft-Square 6dp corner radius.
- * - Horizontal 4-stop LinearGradient background (#484745 -> #747370 -> #898885 -> #BDBBB7).
- * - Static Gentle Satin Sheen lighting bias at upper surface.
- * - Animated Satin Sweep diagonal silver light band (1400ms sweep, 1000ms pause) that continues moving smoothly even while pressed/held down.
- * - Robust press state lifecycle (dispatches long press, drag release, focus change, and disable reset).
- * - Soft Press + Arrow Motion physics (180ms, 2dp button down, 4dp arrow right, surface darkening, depth compression).
- * - Proxime typography & Slim Arrow vector icon with 17dp gap.
- * - Multi-layered monochrome underlayer and 3-stage depth shadows (Contact + Mid Ambient + Diffuse Spread).
+ * Specifications (Section 9):
+ * - Corner radius: 6dp
+ * - Surface gradient: #484745 -> #747370 -> #898885 -> #BDBBB7
+ * - Satin Sweep: 800ms sweep, 2000ms pause (2800ms cycle), paused on press and resumed on release.
+ * - Underlayer: 2.5dp #302F2D
+ * - Typography: START in Proxime Regular, 16sp, #242322
+ * - Slim Arrow: 20dp, stroke 1.6dp, 17dp gap from text
  */
 class StartButton @JvmOverloads constructor(
     context: Context,
@@ -55,15 +53,15 @@ class StartButton @JvmOverloads constructor(
     // Multi-Layered Premium Shadow System Paints
     private val contactShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.argb((0.60f * 255).toInt(), 0x00, 0x00, 0x00)
+        color = Color.argb((0.55f * 255).toInt(), 0x00, 0x00, 0x00)
     }
     private val midShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.argb((0.42f * 255).toInt(), 0x1F, 0x1E, 0x1D)
+        color = Color.argb((0.35f * 255).toInt(), 0x1F, 0x1E, 0x1D)
     }
     private val diffuseShadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = Color.argb((0.26f * 255).toInt(), 0x14, 0x13, 0x12)
+        color = Color.argb((0.20f * 255).toInt(), 0x14, 0x13, 0x12)
     }
 
     private val underlayerPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -95,7 +93,7 @@ class StartButton @JvmOverloads constructor(
         strokeJoin = Paint.Join.ROUND
     }
 
-    // Geometry objects for zero-allocation rendering
+    // Geometry objects
     private val buttonRect = RectF()
     private val underlayerRect = RectF()
     private val contactShadowRect = RectF()
@@ -106,22 +104,22 @@ class StartButton @JvmOverloads constructor(
     private val arrowPath = Path()
 
     // Animation state variables
-    private var pressProgress = 0f // 0f (unpressed) -> 1f (pressed)
-    private var sweepProgress = 0f // 0f -> 1f sweep path
+    private var pressProgress = 0f
+    private var sweepProgress = 0f
     private var pressAnimator: ValueAnimator? = null
     private var sweepAnimator: ValueAnimator? = null
 
     private val mainHandler = Handler(Looper.getMainLooper())
-    private var isSweepIdleWaiting = false
+    private var isSweepActive = false
+    private var isSweepPaused = false
 
     private val sweepRunnable = Runnable {
-        if (isAttachedToWindow && visibility == VISIBLE) {
+        if (isAttachedToWindow && visibility == VISIBLE && !isSweepPaused) {
             startSweepAnimation()
         }
     }
 
     init {
-        // Load custom Proxime font if available
         try {
             val font = ResourcesCompat.getFont(context, R.font.proxime)
             if (font != null) {
@@ -138,7 +136,7 @@ class StartButton @JvmOverloads constructor(
 
     private fun setupSweepAnimator() {
         sweepAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 1400L
+            duration = 800L // 800ms sweep
             interpolator = LinearInterpolator()
             addUpdateListener { anim ->
                 sweepProgress = anim.animatedValue as Float
@@ -146,17 +144,23 @@ class StartButton @JvmOverloads constructor(
             }
             addListener(object : AnimatorListenerAdapter() {
                 override fun onAnimationEnd(animation: Animator) {
-                    if (isAttachedToWindow && visibility == VISIBLE) {
-                        isSweepIdleWaiting = true
-                        mainHandler.postDelayed(sweepRunnable, 1000L)
+                    if (isAttachedToWindow && visibility == VISIBLE && isSweepActive) {
+                        mainHandler.postDelayed(sweepRunnable, 2000L) // 2000ms pause -> 2800ms cycle
                     }
                 }
             })
         }
     }
 
+    fun startSatinSweepAfterEntrance() {
+        isSweepActive = true
+        isSweepPaused = false
+        mainHandler.removeCallbacks(sweepRunnable)
+        startSweepAnimation()
+    }
+
     private fun startSweepAnimation() {
-        isSweepIdleWaiting = false
+        if (!isSweepActive || isSweepPaused) return
         sweepAnimator?.cancel()
         sweepAnimator?.start()
     }
@@ -165,7 +169,7 @@ class StartButton @JvmOverloads constructor(
         super.onSizeChanged(w, h, oldw, oldh)
         if (w <= 0 || h <= 0) return
 
-        // 1. Horizontal LinearGradient for base surface
+        // 1. Horizontal LinearGradient base surface
         val baseGradient = LinearGradient(
             0f, 0f, w.toFloat(), 0f,
             intArrayOf(
@@ -179,7 +183,7 @@ class StartButton @JvmOverloads constructor(
         )
         buttonSurfacePaint.shader = baseGradient
 
-        // 2. Static Gentle Satin Sheen (Top lighting bias fading down)
+        // 2. Static Satin Sheen at top
         val sheenGradient = LinearGradient(
             0f, 0f, 0f, 18.dpToPx(),
             intArrayOf(
@@ -191,12 +195,12 @@ class StartButton @JvmOverloads constructor(
         )
         sheenPaint.shader = sheenGradient
 
-        // 3. Animated Satin Sweep Gradient (Diagonal band)
+        // 3. Satin Sweep Gradient (~19% Soft Silver band)
         val sweepSilver = Color.argb((0.19f * 255).toInt(), 0xD8, 0xD8, 0xD8)
         val sweepMid = Color.argb((0.08f * 255).toInt(), 0xD8, 0xD8, 0xD8)
         val sweepTransparent = Color.argb(0, 0xD8, 0xD8, 0xD8)
 
-        val bandWidth = w * 0.42f
+        val bandWidth = w * 0.35f
         val sweepGradient = LinearGradient(
             -bandWidth / 2f, 0f, bandWidth / 2f, 0f,
             intArrayOf(sweepTransparent, sweepMid, sweepSilver, sweepMid, sweepTransparent),
@@ -204,12 +208,6 @@ class StartButton @JvmOverloads constructor(
             Shader.TileMode.CLAMP
         )
         sweepPaint.shader = sweepGradient
-
-        // Start initial sweep loop if attached and visible
-        if (isAttachedToWindow && visibility == VISIBLE && sweepAnimator?.isStarted != true) {
-            mainHandler.removeCallbacks(sweepRunnable)
-            startSweepAnimation()
-        }
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -222,39 +220,21 @@ class StartButton @JvmOverloads constructor(
         val buttonHeight = h - underlayerDepth
         val currentPressY = pressProgress * pressTranslation
 
-        // A. Multi-Layered Premium Shadow System
-        // 1. Broad Soft Diffuse Ambient Shadow (Outer soft glow)
-        diffuseShadowRect.set(
-            w * 0.05f,
-            buttonHeight + 2.dpToPx(),
-            w * 0.95f,
-            h + 6.dpToPx()
-        )
+        // Shadows
+        diffuseShadowRect.set(w * 0.05f, buttonHeight + 2.dpToPx(), w * 0.95f, h + 6.dpToPx())
         canvas.drawRoundRect(diffuseShadowRect, cornerRadius + 4.dpToPx(), cornerRadius + 4.dpToPx(), diffuseShadowPaint)
 
-        // 2. Middle Ambient Depth Shadow (Underlayer depth extension)
-        midShadowRect.set(
-            w * 0.025f,
-            buttonHeight + 1.dpToPx(),
-            w * 0.975f,
-            h + 3.5f.dpToPx()
-        )
+        midShadowRect.set(w * 0.025f, buttonHeight + 1.dpToPx(), w * 0.975f, h + 3.5f.dpToPx())
         canvas.drawRoundRect(midShadowRect, cornerRadius + 2.dpToPx(), cornerRadius + 2.dpToPx(), midShadowPaint)
 
-        // 3. Tight Contact Base Shadow (Direct physical ground contact)
-        contactShadowRect.set(
-            w * 0.01f,
-            buttonHeight + 0.5f.dpToPx(),
-            w * 0.99f,
-            h + 1.5f.dpToPx()
-        )
+        contactShadowRect.set(w * 0.01f, buttonHeight + 0.5f.dpToPx(), w * 0.99f, h + 1.5f.dpToPx())
         canvas.drawRoundRect(contactShadowRect, cornerRadius, cornerRadius, contactShadowPaint)
 
-        // B. Underlayer Rect (Bottom depth 2.5dp)
+        // Underlayer
         underlayerRect.set(0f, buttonHeight - cornerRadius, w, h)
         canvas.drawRoundRect(underlayerRect, cornerRadius, cornerRadius, underlayerPaint)
 
-        // C. Main Button Surface Rect (shifts down on press)
+        // Main Surface
         val surfTop = currentPressY
         val surfBottom = surfTop + buttonHeight
         buttonRect.set(0f, surfTop, w, surfBottom)
@@ -265,37 +245,35 @@ class StartButton @JvmOverloads constructor(
         canvas.save()
         canvas.clipPath(buttonClipPath)
 
-        // Base 4-stop horizontal gradient
         canvas.drawRect(buttonRect, buttonSurfacePaint)
 
-        // Press darkening overlay (up to 10% black)
         if (pressProgress > 0f) {
             pressDarkenPaint.color = Color.argb((pressProgress * 0.10f * 255).toInt(), 0, 0, 0)
             canvas.drawRect(buttonRect, pressDarkenPaint)
         }
 
-        // Static Gentle Satin Sheen at top
         sheenRect.set(0f, surfTop, w, surfTop + 18.dpToPx())
         canvas.drawRect(sheenRect, sheenPaint)
 
-        // D. Animated Satin Sweep (Behind typography and arrow)
-        val bandWidth = w * 0.42f
-        val totalTravel = w + h * 2.5f + bandWidth
-        val currentTravel = -bandWidth + sweepProgress * totalTravel
+        // Satin Sweep (Behind typography)
+        if (isSweepActive) {
+            val bandWidth = w * 0.35f
+            val totalTravel = w + h * 2.5f + bandWidth
+            val currentTravel = -bandWidth + sweepProgress * totalTravel
 
-        canvas.save()
-        canvas.translate(currentTravel - w * 0.2f, surfTop)
-        canvas.rotate(40f, 0f, 0f)
-        canvas.drawRect(-bandWidth, -h * 2f, bandWidth, h * 3f, sweepPaint)
-        canvas.restore()
+            canvas.save()
+            canvas.translate(currentTravel - w * 0.2f, surfTop)
+            canvas.rotate(40f, 0f, 0f)
+            canvas.drawRect(-bandWidth, -h * 2f, bandWidth, h * 3f, sweepPaint)
+            canvas.restore()
+        }
 
-        canvas.restore() // End button surface clipping
+        canvas.restore() // End surface clipping
 
-        // E. Typography and Arrow Icon Group (Top Layer)
+        // Typography and Arrow Icon Group
         val textStr = "START"
         val textWidth = textPaint.measureText(textStr)
         val totalGroupWidth = textWidth + textArrowGap + arrowSize
-
         val groupStartX = (w - totalGroupWidth) / 2f
 
         val fontMetrics = textPaint.fontMetrics
@@ -304,7 +282,6 @@ class StartButton @JvmOverloads constructor(
 
         canvas.drawText(textStr, groupStartX, textBaselineY, textPaint)
 
-        // Slim Arrow Icon with +4dp press shift
         val arrowStartX = groupStartX + textWidth + textArrowGap + (pressProgress * arrowPressShift)
         val arrowStartY = surfCenterY - (arrowSize / 2f)
 
@@ -319,28 +296,34 @@ class StartButton @JvmOverloads constructor(
         val wingLenY = height * 0.28f
 
         arrowPath.reset()
-        // Horizontal shaft line
         arrowPath.moveTo(startX, midY)
         arrowPath.lineTo(endX, midY)
-        // Upper wing
         arrowPath.moveTo(endX - wingLenX, midY - wingLenY)
         arrowPath.lineTo(endX, midY)
-        // Lower wing
         arrowPath.lineTo(endX - wingLenX, midY + wingLenY)
 
         canvas.drawPath(arrowPath, arrowPaint)
     }
 
-    /**
-     * Responds to system & user press state lifecycle (Short press, Long press, Drag, Focus lost).
-     */
     override fun dispatchSetPressed(pressed: Boolean) {
         super.dispatchSetPressed(pressed)
         if (pressed) {
+            pauseSweepOnPress()
             animatePress(1.0f)
         } else {
+            resumeSweepOnRelease()
             animatePress(0.0f)
         }
+    }
+
+    private fun pauseSweepOnPress() {
+        isSweepPaused = true
+        sweepAnimator?.pause()
+    }
+
+    private fun resumeSweepOnRelease() {
+        isSweepPaused = false
+        sweepAnimator?.resume()
     }
 
     override fun setEnabled(enabled: Boolean) {
@@ -402,24 +385,9 @@ class StartButton @JvmOverloads constructor(
     }
 
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val defaultHeight = (48f * density).toInt()
+        val defaultHeight = (56f * density).toInt() // 56dp height
         val h = resolveSize(defaultHeight, heightMeasureSpec)
         setMeasuredDimension(resolveSize(0, widthMeasureSpec), h)
-    }
-
-    private fun resumeSweepAnimation() {
-        if (isSweepIdleWaiting) {
-            mainHandler.postDelayed(sweepRunnable, 1000L)
-        } else if (sweepAnimator?.isStarted != true && isAttachedToWindow && visibility == VISIBLE) {
-            startSweepAnimation()
-        }
-    }
-
-    override fun onAttachedToWindow() {
-        super.onAttachedToWindow()
-        if (visibility == VISIBLE) {
-            startSweepAnimation()
-        }
     }
 
     override fun onDetachedFromWindow() {
@@ -427,16 +395,6 @@ class StartButton @JvmOverloads constructor(
         mainHandler.removeCallbacks(sweepRunnable)
         sweepAnimator?.cancel()
         pressAnimator?.cancel()
-    }
-
-    override fun onVisibilityChanged(changedView: View, visibility: Int) {
-        super.onVisibilityChanged(changedView, visibility)
-        if (visibility == VISIBLE && isAttachedToWindow) {
-            resumeSweepAnimation()
-        } else {
-            mainHandler.removeCallbacks(sweepRunnable)
-            sweepAnimator?.pause()
-        }
     }
 
     private fun Int.dpToPx(): Float = this * density

@@ -7,7 +7,7 @@ import android.util.AttributeSet
 import androidx.appcompat.widget.AppCompatTextView
 
 /**
- * Custom TextView for text glyph gradient rendering in Mimolis onboarding.
+ * Custom TextView for static horizontal text glyph gradient rendering in Mimolis onboarding.
  */
 class GradientTextView @JvmOverloads constructor(
     context: Context,
