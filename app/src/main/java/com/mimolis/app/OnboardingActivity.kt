@@ -31,6 +31,10 @@ import androidx.media3.ui.PlayerView
  */
 class OnboardingActivity : AppCompatActivity() {
 
+    companion object {
+        const val EXTRA_FROM_INTRO = "extra_from_intro"
+    }
+
     private var player: ExoPlayer? = null
     private lateinit var videoBackground: PlayerView
     private lateinit var rootLayout: View
@@ -93,6 +97,9 @@ class OnboardingActivity : AppCompatActivity() {
         audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
         initViews()
+        if (intent.getBooleanExtra(EXTRA_FROM_INTRO, false)) {
+            rootLayout.alpha = 0f
+        }
         setupWindowInsets()
         setupVideo()
         setupButtons()
@@ -220,6 +227,13 @@ class OnboardingActivity : AppCompatActivity() {
     private fun setupLayoutListenerAndStartSequence() {
         contentContainer.post {
             if (isFinishing || isDestroyed) return@post
+
+            if (intent.getBooleanExtra(EXTRA_FROM_INTRO, false)) {
+                rootLayout.animate()
+                    .alpha(1f)
+                    .setDuration(400L)
+                    .start()
+            }
 
             // Anchor Spotlight to Brand Group bounds (tvTitle + tvSubtitle)
             val brandCenterX = (tvTitle.left + tvTitle.right) / 2f
