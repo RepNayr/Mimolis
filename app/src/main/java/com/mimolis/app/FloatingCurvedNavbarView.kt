@@ -7,17 +7,19 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
-import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
-import android.view.animation.AnticipateOvershootInterpolator
+import android.view.animation.AccelerateDecelerateInterpolator
 import android.widget.FrameLayout
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.core.content.ContextCompat
+import androidx.core.content.res.ResourcesCompat
+import java.util.Locale
 
 class FloatingCurvedNavbarView @JvmOverloads constructor(
     context: Context,
@@ -45,20 +47,34 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
     private var ballYOffset = 0f
 
     private val navBarHeight = 56
-    private val ballSize = 48
-    private val notchRadius = 36f // 72dp notch width
-    private val cornerRadius = 24f
+    private val ballSize = 44
+    private val cornerRadius = 22f
 
-    private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#191817") // Graphite solid
+    private val shadowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#191817")
         style = Paint.Style.FILL
     }
 
+    private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#FAF9F5") // Paper background
+        style = Paint.Style.FILL
+    }
+
+    private val strokePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#191817") // Ink outline
+        style = Paint.Style.STROKE
+        strokeWidth = dpToPx(2).toFloat()
+        strokeJoin = Paint.Join.ROUND
+        strokeCap = Paint.Cap.ROUND
+    }
+
     private val backgroundPath = Path()
+    private val shadowPath = Path()
 
     private val tabsContainer: LinearLayout
     private val ballView: FrameLayout
     private val ballIconView: ImageView
+    private val activeLabelView: TextView
     private var currentAnimator: ValueAnimator? = null
 
     var onTabSelectedListener: ((Int) -> Unit)? = null
@@ -82,21 +98,40 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
         }
         addView(tabsContainer)
 
+        // Active label view inside navbar body, positioned under notch
+        activeLabelView = TextView(context).apply {
+            layoutParams = LayoutParams(
+                LayoutParams.WRAP_CONTENT,
+                LayoutParams.WRAP_CONTENT
+            )
+            typeface = ResourcesCompat.getFont(context, R.font.manga_style)
+            textSize = 10f
+            setTextColor(Color.parseColor("#191817"))
+            paint.isFakeBoldText = true
+            paint.textSkewX = -0.25f
+            visibility = View.VISIBLE
+        }
+        addView(activeLabelView)
+
         // Floating Ball view (floating above concave notch)
         ballIconView = ImageView(context).apply {
-            layoutParams = LayoutParams(dpToPx(24), dpToPx(24)).apply {
+            layoutParams = LayoutParams(dpToPx(22), dpToPx(22)).apply {
                 gravity = Gravity.CENTER
             }
             setColorFilter(Color.WHITE)
         }
 
+        val ballBg = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(Color.parseColor("#E93649"))
+            setStroke(dpToPx(2), Color.parseColor("#191817"))
+        }
+
         ballView = FrameLayout(context).apply {
             val sizePx = dpToPx(ballSize)
             layoutParams = LayoutParams(sizePx, sizePx)
-            background = ContextCompat.getDrawable(context, R.drawable.bg_user_logo)?.apply {
-                setTint(Color.parseColor("#191817"))
-            }
-            elevation = dpToPx(6).toFloat()
+            background = ballBg
+            elevation = 0f
             addView(ballIconView)
         }
         addView(ballView)
@@ -117,28 +152,15 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
                 )
                 isClickable = true
                 isFocusable = true
+                contentDescription = item.label
 
                 val icon = ImageView(context).apply {
-                    layoutParams = LinearLayout.LayoutParams(dpToPx(20), dpToPx(20))
+                    layoutParams = LinearLayout.LayoutParams(dpToPx(22), dpToPx(22))
                     setImageResource(item.outlineIconRes)
-                    setColorFilter(Color.parseColor("#8A847C"))
-                }
-
-                val label = TextView(context).apply {
-                    layoutParams = LinearLayout.LayoutParams(
-                        LayoutParams.WRAP_CONTENT,
-                        LayoutParams.WRAP_CONTENT
-                    ).apply {
-                        topMargin = dpToPx(18) // Positioned nicely in bottom half of active notch slot
-                    }
-                    text = item.label
-                    textSize = 9.5f
-                    setTextColor(Color.WHITE)
-                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                    setColorFilter(Color.parseColor("#191817"))
                 }
 
                 addView(icon)
-                addView(label)
 
                 setOnClickListener {
                     if (index == selectedIndex) return@setOnClickListener
@@ -171,7 +193,7 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
                 notchCenterX = targetX
                 ballX = targetX
                 ballYOffset = 0f
-                updateBallPosition()
+                updateBallAndLabelPositions()
                 invalidate()
             }
         }
@@ -181,20 +203,21 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
         for (i in 0 until tabsContainer.childCount) {
             val tabView = tabsContainer.getChildAt(i) as? LinearLayout ?: continue
             val icon = tabView.getChildAt(0) as? ImageView
-            val label = tabView.getChildAt(1) as? TextView
 
             if (i == selectedIndex) {
-                // ACTIVE TAB: Active icon inside floating ball, Active label VISIBLE
                 icon?.visibility = View.INVISIBLE
-                label?.visibility = View.VISIBLE
             } else {
-                // INACTIVE TAB: Outline icon VISIBLE, Inactive label HIDDEN
                 icon?.visibility = View.VISIBLE
-                label?.visibility = View.GONE
             }
         }
 
         ballIconView.setImageResource(navItems[selectedIndex].filledIconRes)
+        activeLabelView.text = navItems[selectedIndex].label.uppercase(Locale.ROOT)
+        activeLabelView.measure(
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED),
+            MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED)
+        )
+        updateBallAndLabelPositions()
     }
 
     private fun animateHop(targetX: Float) {
@@ -203,28 +226,36 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
         val distance = targetX - startX
 
         currentAnimator = ValueAnimator.ofFloat(0f, 1f).apply {
-            duration = 350L
-            interpolator = AnticipateOvershootInterpolator(0.8f)
+            duration = 320L
+            interpolator = AccelerateDecelerateInterpolator()
             addUpdateListener { animation ->
                 val fraction = animation.animatedValue as Float
                 notchCenterX = startX + distance * fraction
                 ballX = notchCenterX
                 // Hop parabola curve
-                ballYOffset = -dpToPx(16) * (1f - (2f * fraction - 1f) * (2f * fraction - 1f))
-                updateBallPosition()
+                ballYOffset = -dpToPx(14) * (1f - (2f * fraction - 1f) * (2f * fraction - 1f))
+                updateBallAndLabelPositions()
                 invalidate()
             }
         }
         currentAnimator?.start()
     }
 
-    private fun updateBallPosition() {
+    private fun updateBallAndLabelPositions() {
         val ballSizePx = dpToPx(ballSize)
+        val bodyH = dpToPx(navBarHeight).toFloat()
+        val barTop = height - dpToPx(4) - bodyH
+
+        // Ball X, Y
         val left = ballX - ballSizePx / 2f
-        val barTop = height - dpToPx(navBarHeight)
         val top = barTop - ballSizePx / 2f + dpToPx(4) + ballYOffset
         ballView.x = left
         ballView.y = top
+
+        // Active label X, Y
+        val labelW = activeLabelView.measuredWidth.takeIf { it > 0 } ?: dpToPx(40)
+        activeLabelView.x = notchCenterX - labelW / 2f
+        activeLabelView.y = barTop + dpToPx(33).toFloat()
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
@@ -233,7 +264,6 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
             val tabWidth = width.toFloat() / navItems.size
             notchCenterX = (selectedIndex + 0.5f) * tabWidth
             ballX = notchCenterX
-            updateBallPosition()
             updateTabVisibilities()
         }
     }
@@ -243,57 +273,76 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
 
         val w = width.toFloat()
         val h = height.toFloat()
-        val barTop = h - dpToPx(navBarHeight)
+        val bodyW = w - dpToPx(4)
+        val bodyH = dpToPx(navBarHeight).toFloat()
+        val barTop = h - dpToPx(4) - bodyH
         val rPx = dpToPx(cornerRadius.toInt()).toFloat()
 
         backgroundPath.reset()
 
         val cx = notchCenterX
-        val cy = barTop
-        val nw = dpToPx(notchRadius.toInt()).toFloat()
-        val nd = dpToPx(16).toFloat()
+        val nw = dpToPx(34).toFloat() // 68dp notch width
+        val nd = dpToPx(16).toFloat() // 16dp depth
+
+        val minX = rPx
+        val maxX = bodyW - rPx
+        val effectiveCx = cx.coerceIn(minX, maxX)
+        val leftMaxNw = (effectiveCx - rPx).coerceAtLeast(dpToPx(10).toFloat())
+        val rightMaxNw = (bodyW - effectiveCx - rPx).coerceAtLeast(dpToPx(10).toFloat())
+        val effectiveNw = nw.coerceAtMost(leftMaxNw).coerceAtMost(rightMaxNw)
 
         // Top horizontal line start
         backgroundPath.moveTo(rPx, barTop)
 
-        if (cx > 0) {
-            val leftX = (cx - nw).coerceAtLeast(rPx)
-            val rightX = (cx + nw).coerceAtMost(w - rPx)
+        if (effectiveNw > 0f) {
+            val leftX = (effectiveCx - effectiveNw).coerceAtLeast(rPx)
+            val rightX = (effectiveCx + effectiveNw).coerceAtMost(bodyW - rPx)
 
             backgroundPath.lineTo(leftX, barTop)
 
             // Cubic Bezier curve for smooth concave notch
             backgroundPath.cubicTo(
-                cx - nw * 0.5f, barTop,
-                cx - nw * 0.5f, barTop + nd,
-                cx, barTop + nd
+                effectiveCx - effectiveNw * 0.5f, barTop,
+                effectiveCx - effectiveNw * 0.5f, barTop + nd,
+                effectiveCx, barTop + nd
             )
             backgroundPath.cubicTo(
-                cx + nw * 0.5f, barTop + nd,
-                cx + nw * 0.5f, barTop,
+                effectiveCx + effectiveNw * 0.5f, barTop + nd,
+                effectiveCx + effectiveNw * 0.5f, barTop,
                 rightX, barTop
             )
         }
 
         // Top edge to top right corner
-        backgroundPath.lineTo(w - rPx, barTop)
-        backgroundPath.arcTo(RectF(w - 2 * rPx, barTop, w, barTop + 2 * rPx), 270f, 90f)
+        backgroundPath.lineTo(bodyW - rPx, barTop)
+        backgroundPath.arcTo(RectF(bodyW - 2 * rPx, barTop, bodyW, barTop + 2 * rPx), 270f, 90f)
         // Right edge to bottom right corner
-        backgroundPath.lineTo(w, h - rPx)
-        backgroundPath.arcTo(RectF(w - 2 * rPx, h - 2 * rPx, w, h), 0f, 90f)
+        backgroundPath.lineTo(bodyW, h - dpToPx(4) - rPx)
+        backgroundPath.arcTo(RectF(bodyW - 2 * rPx, h - dpToPx(4) - 2 * rPx, bodyW, h - dpToPx(4)), 0f, 90f)
         // Bottom edge to bottom left corner
-        backgroundPath.lineTo(rPx, h)
-        backgroundPath.arcTo(RectF(0f, h - 2 * rPx, 2 * rPx, h), 90f, 90f)
+        backgroundPath.lineTo(rPx, h - dpToPx(4))
+        backgroundPath.arcTo(RectF(0f, h - dpToPx(4) - 2 * rPx, 2 * rPx, h - dpToPx(4)), 90f, 90f)
         // Left edge to top left corner
         backgroundPath.lineTo(0f, barTop + rPx)
         backgroundPath.arcTo(RectF(0f, barTop, 2 * rPx, barTop + 2 * rPx), 180f, 90f)
 
         backgroundPath.close()
 
+        // 1. Draw hard black shadow (offset 4dp, 4dp)
+        shadowPath.reset()
+        shadowPath.addPath(backgroundPath)
+        shadowPath.offset(dpToPx(4).toFloat(), dpToPx(4).toFloat())
+        canvas.drawPath(shadowPath, shadowPaint)
+
+        // 2. Draw paper background fill (#FAF9F5)
         canvas.drawPath(backgroundPath, backgroundPaint)
+
+        // 3. Draw solid ink outline (2dp, #191817)
+        canvas.drawPath(backgroundPath, strokePaint)
     }
 
     private fun dpToPx(dp: Int): Int {
         return (dp * context.resources.displayMetrics.density).toInt()
     }
 }
+

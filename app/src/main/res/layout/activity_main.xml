@@ -19,7 +19,7 @@
         android:clipToPadding="false"
         android:fillViewport="true"
         android:overScrollMode="never"
-        android:paddingBottom="92dp">
+        android:paddingBottom="110dp">
 
         <LinearLayout
             android:id="@+id/contentContainer"
@@ -92,13 +92,13 @@
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 
-    <!-- FLOATING GRAPHITE NAVBAR -->
+    <!-- FLOATING MANGA NAVBAR -->
     <com.mimolis.app.FloatingCurvedNavbarView
         android:id="@+id/floatingNavbar"
         android:layout_width="match_parent"
-        android:layout_height="80dp"
-        android:layout_marginStart="20dp"
-        android:layout_marginEnd="20dp"
+        android:layout_height="96dp"
+        android:layout_marginStart="16dp"
+        android:layout_marginEnd="16dp"
         android:layout_marginBottom="12dp"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
