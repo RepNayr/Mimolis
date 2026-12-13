@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.graphics.RectF
+import android.graphics.Typeface
 import android.util.AttributeSet
 import android.view.Gravity
 import android.view.View
@@ -126,9 +127,9 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
                         topMargin = dpToPx(2)
                     }
                     text = item.label
-                    textSize = 9f
+                    textSize = 9.5f
                     setTextColor(Color.parseColor("#8A847C"))
-                    typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.proxime)
+                    typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                 }
 
                 addView(icon)
@@ -150,7 +151,6 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
 
     fun selectTab(index: Int, animate: Boolean = true) {
         if (index !in navItems.indices) return
-        val previousIndex = selectedIndex
         selectedIndex = index
 
         updateTabVisibilities()
@@ -201,7 +201,7 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
                 notchCenterX = startX + distance * fraction
                 ballX = notchCenterX
                 // Hop parabola curve
-                ballYOffset = -dpToPx(18) * (1f - (2f * fraction - 1f) * (2f * fraction - 1f))
+                ballYOffset = -dpToPx(16) * (1f - (2f * fraction - 1f) * (2f * fraction - 1f))
                 updateBallPosition()
                 invalidate()
             }
@@ -212,7 +212,8 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
     private fun updateBallPosition() {
         val ballSizePx = dpToPx(ballSize)
         val left = ballX - ballSizePx / 2f
-        val top = height - dpToPx(navBarHeight) - ballSizePx / 2f + ballYOffset
+        val barTop = height - dpToPx(navBarHeight)
+        val top = barTop - ballSizePx / 2f + dpToPx(4) + ballYOffset
         ballView.x = left
         ballView.y = top
     }
@@ -242,15 +243,28 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
         val rPx = dpToPx(cornerRadius.toInt()).toFloat()
         backgroundPath.addRoundRect(rect, rPx, rPx, Path.Direction.CW)
 
-        // Curved Semicircular Notch cutout at top
+        // Smooth Cubic Bezier Concave Notch cutout at top of navbar directly under ball
         val cx = notchCenterX
         val cy = barTop
         val nr = dpToPx(notchRadius.toInt()).toFloat()
+        val notchDepth = dpToPx(16).toFloat()
 
         if (cx > 0) {
             val notchPath = Path().apply {
-                val notchRect = RectF(cx - nr, cy - nr * 0.6f, cx + nr, cy + nr * 0.6f)
-                addArc(notchRect, 180f, -180f)
+                moveTo(cx - nr, cy)
+                cubicTo(
+                    cx - nr * 0.5f, cy,
+                    cx - nr * 0.5f, cy + notchDepth,
+                    cx, cy + notchDepth
+                )
+                cubicTo(
+                    cx + nr * 0.5f, cy + notchDepth,
+                    cx + nr * 0.5f, cy,
+                    cx + nr, cy
+                )
+                lineTo(cx + nr, cy - dpToPx(10).toFloat())
+                lineTo(cx - nr, cy - dpToPx(10).toFloat())
+                close()
             }
             backgroundPath.op(notchPath, Path.Op.DIFFERENCE)
         }

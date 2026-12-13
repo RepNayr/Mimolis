@@ -74,7 +74,7 @@ class PrayerRepository private constructor(context: Context) {
             return@withContext Result.success(cached.copy(isCached = true))
         }
 
-        return@withContext Result.failure(Exception("Tidak dapat mengambil jadwal salat (Offline)"))
+        return@withContext Result.failure(Exception("Unable to fetch prayer schedule (Offline)"))
     }
 
     private fun saveToCache(schedule: PrayerSchedule) {

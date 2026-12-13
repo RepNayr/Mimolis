@@ -116,7 +116,7 @@ class MainActivity : AppCompatActivity() {
         tvPrayerStatusIndicator = prayerInclude.findViewById(R.id.tvPrayerStatusIndicator)
 
         prayerInclude.findViewById<View>(R.id.btnPrayerRefresh)?.setOnClickListener {
-            Toast.makeText(this, "Memuat ulang jadwal salat...", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Refreshing prayer schedule...", Toast.LENGTH_SHORT).show()
             fetchLocationForPrayer()
         }
     }

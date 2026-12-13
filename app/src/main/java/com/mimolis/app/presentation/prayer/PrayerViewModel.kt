@@ -71,7 +71,7 @@ class PrayerViewModel : ViewModel() {
             }.onFailure { exception ->
                 val nextInfo = currentSchedule?.let { PrayerCalculator.calculateNextPrayer(it) }
                 _uiState.value = PrayerUiState.Error(
-                    message = exception.localizedMessage ?: "Gagal memuat jadwal salat",
+                    message = exception.localizedMessage ?: "Failed to load prayer schedule",
                     cachedSchedule = currentSchedule,
                     nextPrayerInfo = nextInfo
                 )

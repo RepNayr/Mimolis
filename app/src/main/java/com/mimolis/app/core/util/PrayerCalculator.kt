@@ -41,39 +41,39 @@ object PrayerCalculator {
 
         when {
             nowMillis < subuhToday.timeInMillis -> {
-                currentName = "Isya"
-                nextName = "Subuh"
+                currentName = "Isha"
+                nextName = "Fajr"
                 currentPrayerCal = isyaYesterday
                 targetCalendar = subuhToday
             }
             nowMillis < dzuhurToday.timeInMillis -> {
-                currentName = "Subuh"
-                nextName = "Dzuhur"
+                currentName = "Fajr"
+                nextName = "Dhuhr"
                 currentPrayerCal = subuhToday
                 targetCalendar = dzuhurToday
             }
             nowMillis < asharToday.timeInMillis -> {
-                currentName = "Dzuhur"
-                nextName = "Ashar"
+                currentName = "Dhuhr"
+                nextName = "Asr"
                 currentPrayerCal = dzuhurToday
                 targetCalendar = asharToday
             }
             nowMillis < maghribToday.timeInMillis -> {
-                currentName = "Ashar"
+                currentName = "Asr"
                 nextName = "Maghrib"
                 currentPrayerCal = asharToday
                 targetCalendar = maghribToday
             }
             nowMillis < isyaToday.timeInMillis -> {
                 currentName = "Maghrib"
-                nextName = "Isya"
+                nextName = "Isha"
                 currentPrayerCal = maghribToday
                 targetCalendar = isyaToday
             }
             else -> {
-                // After Isya today -> Current is Isya, Next obligatory prayer is Subuh tomorrow
-                currentName = "Isya"
-                nextName = "Subuh"
+                // After Isha today -> Current is Isha, Next obligatory prayer is Fajr tomorrow
+                currentName = "Isha"
+                nextName = "Fajr"
                 currentPrayerCal = isyaToday
                 targetCalendar = subuhTomorrow
             }
@@ -111,11 +111,11 @@ object PrayerCalculator {
     fun getPrayerIconRes(prayerName: String): Int {
         return when (prayerName.lowercase(Locale.ROOT)) {
             "imsak" -> R.drawable.ic_prayer_imsak
-            "subuh", "shubuh" -> R.drawable.ic_prayer_subuh
-            "dzuhur", "dhuhur", "zuhur" -> R.drawable.ic_prayer_dzuhur
-            "ashar", "asar" -> R.drawable.ic_prayer_ashar
+            "fajr", "subuh", "shubuh" -> R.drawable.ic_prayer_subuh
+            "dhuhr", "dzuhur", "dhuhur", "zuhur" -> R.drawable.ic_prayer_dzuhur
+            "asr", "ashar", "asar" -> R.drawable.ic_prayer_ashar
             "maghrib", "magrib" -> R.drawable.ic_prayer_maghrib
-            "isya", "isha" -> R.drawable.ic_prayer_isya
+            "isha", "isya" -> R.drawable.ic_prayer_isya
             else -> R.drawable.ic_prayer_dzuhur
         }
     }
