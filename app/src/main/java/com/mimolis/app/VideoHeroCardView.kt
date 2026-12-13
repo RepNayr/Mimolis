@@ -152,17 +152,7 @@ class VideoHeroCardView @JvmOverloads constructor(
     }
 
     private fun setupFrostedGlassEffect() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            try {
-                val blurEffect = RenderEffect.createBlurEffect(4f, 4f, Shader.TileMode.CLAMP)
-                chipTime.setRenderEffect(blurEffect)
-                chipBattery.setRenderEffect(blurEffect)
-                chipMimolis.setRenderEffect(blurEffect)
-                chipWeather.setRenderEffect(blurEffect)
-            } catch (e: Exception) {
-                Log.w(TAG, "RenderEffect fallback to glass background", e)
-            }
-        }
+        // RenderEffect blur on chip containers disabled to ensure sharp foreground text & icons
     }
 
     fun loadDisplayName() {
