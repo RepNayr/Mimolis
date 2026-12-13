@@ -1,0 +1,273 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/heroCardContainer"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clipChildren="true"
+    android:clipToPadding="true"
+    app:cardBackgroundColor="#191817"
+    app:cardCornerRadius="12dp"
+    app:cardElevation="2dp"
+    app:cardPreventCornerOverlap="false"
+    app:strokeColor="@color/border_beige"
+    app:strokeWidth="1dp">
+
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+
+        <!-- 16:9 Aspect Ratio Anchor View -->
+        <View
+            android:id="@+id/ratioAnchor"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintDimensionRatio="16:9"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <!-- Video Player View -->
+        <androidx.media3.ui.PlayerView
+            android:id="@+id/playerView"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            app:layout_constraintBottom_toBottomOf="@id/ratioAnchor"
+            app:layout_constraintEnd_toEndOf="@id/ratioAnchor"
+            app:layout_constraintStart_toStartOf="@id/ratioAnchor"
+            app:layout_constraintTop_toTopOf="@id/ratioAnchor"
+            app:resize_mode="zoom"
+            app:use_controller="false" />
+
+        <!-- Static Poster Fallback ImageView -->
+        <ImageView
+            android:id="@+id/ivPosterFallback"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/logo_apk"
+            android:visibility="gone"
+            app:layout_constraintBottom_toBottomOf="@id/ratioAnchor"
+            app:layout_constraintEnd_toEndOf="@id/ratioAnchor"
+            app:layout_constraintStart_toStartOf="@id/ratioAnchor"
+            app:layout_constraintTop_toTopOf="@id/ratioAnchor" />
+
+        <!-- Dark Gradient Overlay -->
+        <View
+            android:id="@+id/vGradientOverlay"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
+            android:background="@drawable/bg_hero_card_overlay"
+            app:layout_constraintBottom_toBottomOf="@id/ratioAnchor"
+            app:layout_constraintEnd_toEndOf="@id/ratioAnchor"
+            app:layout_constraintStart_toStartOf="@id/ratioAnchor"
+            app:layout_constraintTop_toTopOf="@id/ratioAnchor" />
+
+        <!-- TOP-LEFT: Time Chip -->
+        <LinearLayout
+            android:id="@+id/chipTime"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_glass_chip"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            app:layout_constraintStart_toStartOf="@id/ratioAnchor"
+            app:layout_constraintTop_toTopOf="@id/ratioAnchor">
+
+            <TextView
+                android:id="@+id/tvTime"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/nasalization_rg"
+                android:includeFontPadding="false"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                tools:text="14:32" />
+        </LinearLayout>
+
+        <!-- TOP-LEFT: Battery Chip -->
+        <LinearLayout
+            android:id="@+id/chipBattery"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_glass_chip"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            app:layout_constraintStart_toEndOf="@id/chipTime"
+            app:layout_constraintTop_toTopOf="@id/ratioAnchor">
+
+            <ImageView
+                android:id="@+id/ivBatteryIcon"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:layout_marginEnd="4dp"
+                android:src="@drawable/ic_battery_full" />
+
+            <TextView
+                android:id="@+id/tvBatteryPct"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/nasalization_rg"
+                android:includeFontPadding="false"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp"
+                tools:text="85%" />
+        </LinearLayout>
+
+        <!-- TOP-RIGHT: Audio Control Button -->
+        <FrameLayout
+            android:id="@+id/btnAudioControl"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
+            android:layout_marginTop="6dp"
+            android:layout_marginEnd="6dp"
+            android:background="?attr/selectableItemBackgroundBorderless"
+            android:clickable="true"
+            android:focusable="true"
+            app:layout_constraintEnd_toEndOf="@id/ratioAnchor"
+            app:layout_constraintTop_toTopOf="@id/ratioAnchor">
+
+            <ImageView
+                android:id="@+id/ivAudioIcon"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_gravity="center"
+                android:src="@drawable/ic_volume_up" />
+        </FrameLayout>
+
+        <!-- TOP-RIGHT: MIMOLIS Badge Chip -->
+        <LinearLayout
+            android:id="@+id/chipMimolis"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:layout_marginEnd="6dp"
+            android:background="@drawable/bg_glass_chip"
+            android:gravity="center"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            app:layout_constraintEnd_toStartOf="@id/btnAudioControl"
+            app:layout_constraintTop_toTopOf="@id/ratioAnchor">
+
+            <TextView
+                android:id="@+id/tvMimolisBadge"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/proxime"
+                android:includeFontPadding="false"
+                android:text="MIMOLIS"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <!-- BOTTOM-LEFT: User Identity Component -->
+        <com.google.android.material.imageview.ShapeableImageView
+            android:id="@+id/ivUserLogo"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:layout_marginStart="12dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_user_logo"
+            android:padding="1dp"
+            android:scaleType="centerCrop"
+            android:src="@drawable/logo_apk"
+            app:layout_constraintBottom_toBottomOf="@id/ratioAnchor"
+            app:layout_constraintStart_toStartOf="@id/ratioAnchor"
+            app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle" />
+
+        <LinearLayout
+            android:id="@+id/containerIdentityText"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="10dp"
+            android:layout_marginEnd="8dp"
+            android:orientation="vertical"
+            app:layout_constraintBottom_toBottomOf="@id/ivUserLogo"
+            app:layout_constraintEnd_toStartOf="@id/chipWeather"
+            app:layout_constraintStart_toEndOf="@id/ivUserLogo"
+            app:layout_constraintTop_toTopOf="@id/ivUserLogo">
+
+            <TextView
+                android:id="@+id/tvDisplayName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:text="User"
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/tvDate"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:ellipsize="end"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="#A49D96"
+                android:textSize="9sp"
+                tools:text="Saturday, November 28, 2026" />
+        </LinearLayout>
+
+        <!-- BOTTOM-RIGHT: Weather Chip -->
+        <LinearLayout
+            android:id="@+id/chipWeather"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="10dp"
+            android:layout_marginBottom="10dp"
+            android:background="@drawable/bg_glass_chip"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="8dp"
+            android:paddingVertical="4dp"
+            app:layout_constraintBottom_toBottomOf="@id/ratioAnchor"
+            app:layout_constraintEnd_toEndOf="@id/ratioAnchor">
+
+            <ImageView
+                android:id="@+id/ivWeatherIcon"
+                android:layout_width="14dp"
+                android:layout_height="14dp"
+                android:layout_marginEnd="4dp"
+                android:src="@drawable/ic_weather_unknown" />
+
+            <TextView
+                android:id="@+id/tvTemperature"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="@font/nasalization_rg"
+                android:includeFontPadding="false"
+                android:text="--°C"
+                android:textColor="#FFFFFF"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/tvCity"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:maxWidth="80dp"
+                android:includeFontPadding="false"
+                android:text="--"
+                android:textColor="#A49D96"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
+</com.google.android.material.card.MaterialCardView>

@@ -8,4 +8,23 @@
     <string name="onboarding_version_build">VERSION 1.0.0 / BUILD 2026</string>
     <string name="onboarding_status">[ ACCESS GRANTED ]</string>
     <string name="onboarding_start">START</string>
+
+    <!-- Homepage & Header -->
+    <string name="mimolis_tagline">A simple app packed with useful tools for everyday needs.</string>
+
+    <!-- Prayer Schedule -->
+    <string name="prayer_title">JADWAL SHALAT</string>
+    <string name="prayer_subtitle">ACCURATE TIMES · QIBLA &amp; ADHAN</string>
+    <string name="prayer_summary">Precise daily prayer schedule calculated according to local coordinates.</string>
+    <string name="prayer_imsak">IMSAK</string>
+    <string name="prayer_subuh">SUBUH</string>
+    <string name="prayer_dzuhur">DZUHUR</string>
+    <string name="prayer_ashar">ASHAR</string>
+    <string name="prayer_maghrib">MAGHRIB</string>
+    <string name="prayer_isya">ISYA</string>
+    <string name="prayer_ongoing_header">SEDANG BERLANGSUNG</string>
+    <string name="prayer_towards_prefix">MENUJU %1$s</string>
+    <string name="prayer_current_icon_desc">Current prayer icon</string>
+    <string name="prayer_offline_notice">Data Offline (%1$s)</string>
+    <string name="prayer_error_notice">Gagal memuat jadwal salat</string>
 </resources>

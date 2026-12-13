@@ -1,0 +1,264 @@
+package com.mimolis.app
+
+import android.animation.ValueAnimator
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.Path
+import android.graphics.RectF
+import android.util.AttributeSet
+import android.view.Gravity
+import android.view.View
+import android.view.animation.AnticipateOvershootInterpolator
+import android.widget.FrameLayout
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.content.ContextCompat
+
+class FloatingCurvedNavbarView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null,
+    defStyleAttr: Int = 0
+) : FrameLayout(context, attrs, defStyleAttr) {
+
+    data class NavItem(
+        val label: String,
+        val outlineIconRes: Int,
+        val filledIconRes: Int
+    )
+
+    private val navItems = listOf(
+        NavItem("Home", R.drawable.ic_home_outline, R.drawable.ic_home_filled),
+        NavItem("Search", R.drawable.ic_search_outline, R.drawable.ic_search_outline),
+        NavItem("History", R.drawable.ic_history_outline, R.drawable.ic_history_outline),
+        NavItem("About", R.drawable.ic_about_outline, R.drawable.ic_about_outline),
+        NavItem("Settings", R.drawable.ic_settings_outline, R.drawable.ic_settings_outline)
+    )
+
+    private var selectedIndex = 0
+    private var notchCenterX = 0f
+    private var ballX = 0f
+    private var ballYOffset = 0f
+
+    private val navBarHeight = 56
+    private val ballSize = 48
+    private val notchRadius = 28f
+    private val cornerRadius = 24f
+
+    private val backgroundPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#191817") // Graphite solid
+        style = Paint.Style.FILL
+    }
+
+    private val backgroundPath = Path()
+
+    private val tabsContainer: LinearLayout
+    private val ballView: FrameLayout
+    private val ballIconView: ImageView
+
+    var onTabSelectedListener: ((Int) -> Unit)? = null
+
+    init {
+        setWillNotDraw(false)
+
+        tabsContainer = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            weightSum = navItems.size.toFloat()
+            layoutParams = LayoutParams(
+                LayoutParams.MATCH_PARENT,
+                dpToPx(navBarHeight)
+            ).apply {
+                gravity = Gravity.BOTTOM
+            }
+        }
+        addView(tabsContainer)
+
+        // Floating Ball view (floating above notch)
+        ballIconView = ImageView(context).apply {
+            layoutParams = LayoutParams(dpToPx(24), dpToPx(24)).apply {
+                gravity = Gravity.CENTER
+            }
+            setColorFilter(Color.WHITE)
+        }
+
+        ballView = FrameLayout(context).apply {
+            val sizePx = dpToPx(ballSize)
+            layoutParams = LayoutParams(sizePx, sizePx)
+            background = ContextCompat.getDrawable(context, R.drawable.bg_user_logo)?.apply {
+                setTint(Color.parseColor("#191817"))
+            }
+            elevation = dpToPx(6).toFloat()
+            addView(ballIconView)
+        }
+        addView(ballView)
+
+        setupTabs()
+    }
+
+    private fun setupTabs() {
+        tabsContainer.removeAllViews()
+        navItems.forEachIndexed { index, item ->
+            val tabView = LinearLayout(context).apply {
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(
+                    0,
+                    LayoutParams.MATCH_PARENT,
+                    1f
+                )
+                isClickable = true
+                isFocusable = true
+
+                val icon = ImageView(context).apply {
+                    layoutParams = LinearLayout.LayoutParams(dpToPx(20), dpToPx(20))
+                    setImageResource(item.outlineIconRes)
+                    setColorFilter(Color.parseColor("#8A847C"))
+                }
+
+                val label = TextView(context).apply {
+                    layoutParams = LinearLayout.LayoutParams(
+                        LayoutParams.WRAP_CONTENT,
+                        LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        topMargin = dpToPx(2)
+                    }
+                    text = item.label
+                    textSize = 9f
+                    setTextColor(Color.parseColor("#8A847C"))
+                    typeface = androidx.core.content.res.ResourcesCompat.getFont(context, R.font.proxime)
+                }
+
+                addView(icon)
+                addView(label)
+
+                setOnClickListener {
+                    if (index == selectedIndex) return@setOnClickListener
+                    if (index != 0) {
+                        Toast.makeText(context, "${item.label} coming soon", Toast.LENGTH_SHORT).show()
+                    } else {
+                        selectTab(index, true)
+                        onTabSelectedListener?.invoke(index)
+                    }
+                }
+            }
+            tabsContainer.addView(tabView)
+        }
+    }
+
+    fun selectTab(index: Int, animate: Boolean = true) {
+        if (index !in navItems.indices) return
+        val previousIndex = selectedIndex
+        selectedIndex = index
+
+        updateTabVisibilities()
+
+        post {
+            val tabWidth = width.toFloat() / navItems.size
+            val targetX = (selectedIndex + 0.5f) * tabWidth
+
+            if (animate) {
+                animateHop(targetX)
+            } else {
+                notchCenterX = targetX
+                ballX = targetX
+                ballYOffset = 0f
+                updateBallPosition()
+                invalidate()
+            }
+        }
+    }
+
+    private fun updateTabVisibilities() {
+        for (i in 0 until tabsContainer.childCount) {
+            val tabView = tabsContainer.getChildAt(i) as? LinearLayout ?: continue
+            val icon = tabView.getChildAt(0) as? ImageView
+            val label = tabView.getChildAt(1) as? TextView
+
+            if (i == selectedIndex) {
+                icon?.visibility = View.INVISIBLE
+                label?.visibility = View.GONE
+            } else {
+                icon?.visibility = View.VISIBLE
+                label?.visibility = View.VISIBLE
+            }
+        }
+
+        ballIconView.setImageResource(navItems[selectedIndex].filledIconRes)
+    }
+
+    private fun animateHop(targetX: Float) {
+        val startX = notchCenterX
+        val distance = targetX - startX
+
+        val animator = ValueAnimator.ofFloat(0f, 1f).apply {
+            duration = 350L
+            interpolator = AnticipateOvershootInterpolator(0.8f)
+            addUpdateListener { animation ->
+                val fraction = animation.animatedValue as Float
+                notchCenterX = startX + distance * fraction
+                ballX = notchCenterX
+                // Hop parabola curve
+                ballYOffset = -dpToPx(18) * (1f - (2f * fraction - 1f) * (2f * fraction - 1f))
+                updateBallPosition()
+                invalidate()
+            }
+        }
+        animator.start()
+    }
+
+    private fun updateBallPosition() {
+        val ballSizePx = dpToPx(ballSize)
+        val left = ballX - ballSizePx / 2f
+        val top = height - dpToPx(navBarHeight) - ballSizePx / 2f + ballYOffset
+        ballView.x = left
+        ballView.y = top
+    }
+
+    override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
+        super.onLayout(changed, left, top, right, bottom)
+        if (changed || notchCenterX == 0f) {
+            val tabWidth = width.toFloat() / navItems.size
+            notchCenterX = (selectedIndex + 0.5f) * tabWidth
+            ballX = notchCenterX
+            updateBallPosition()
+            updateTabVisibilities()
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+
+        val w = width.toFloat()
+        val h = height.toFloat()
+        val barTop = h - dpToPx(navBarHeight)
+
+        backgroundPath.reset()
+
+        // Bar rounded rectangle
+        val rect = RectF(0f, barTop, w, h)
+        val rPx = dpToPx(cornerRadius.toInt()).toFloat()
+        backgroundPath.addRoundRect(rect, rPx, rPx, Path.Direction.CW)
+
+        // Curved Semicircular Notch cutout at top
+        val cx = notchCenterX
+        val cy = barTop
+        val nr = dpToPx(notchRadius.toInt()).toFloat()
+
+        if (cx > 0) {
+            val notchPath = Path().apply {
+                val notchRect = RectF(cx - nr, cy - nr * 0.6f, cx + nr, cy + nr * 0.6f)
+                addArc(notchRect, 180f, -180f)
+            }
+            backgroundPath.op(notchPath, Path.Op.DIFFERENCE)
+        }
+
+        canvas.drawPath(backgroundPath, backgroundPaint)
+    }
+
+    private fun dpToPx(dp: Int): Int {
+        return (dp * context.resources.displayMetrics.density).toInt()
+    }
+}

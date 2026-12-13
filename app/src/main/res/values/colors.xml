@@ -2,8 +2,26 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="transparent">#00000000</color>
 
-    <!-- Mimolis Strict Monochrome Palette -->
+    <!-- Mimolis Warm Cream & Graphite Design Palette -->
+    <color name="bg_warm_cream">#FFF4F2ED</color>
+    <color name="card_bg_warm">#FFEFECE6</color>
+    <color name="card_bg_cream">#FFF8F6F1</color>
+    <color name="border_beige">#FFD8D2C6</color>
+
+    <!-- Typography & Graphites -->
+    <color name="text_graphite_primary">#FF191817</color>
+    <color name="text_graphite_secondary">#FF68625B</color>
+    <color name="graphite_dark">#FF191817</color>
+    <color name="graphite_main">#FF242322</color>
+
+    <!-- Accents -->
+    <color name="accent_graphite">#FF242322</color>
+    <color name="accent_warm_beige">#FFD0C6B8</color>
+    <color name="status_warning">#FFC87A24</color>
+
+    <!-- Legacy Dark Palette (for Intro/Onboarding compatibility) -->
     <color name="bg_main">#FF191817</color>
     <color name="surface_dark">#FF242322</color>
     <color name="surface_secondary">#FF30302F</color>
