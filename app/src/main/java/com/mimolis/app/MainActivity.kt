@@ -102,6 +102,9 @@ class MainActivity : AppCompatActivity() {
         videoHeroCard = findViewById(R.id.videoHeroCard)
         floatingNavbar = findViewById(R.id.floatingNavbar)
 
+        val tvHeaderTitle = findViewById<TextView>(R.id.tvAppHeaderTitle)
+        tvHeaderTitle?.paint?.textSkewX = -0.15f
+
         val prayerInclude = findViewById<View>(R.id.prayerScheduleInclude)
         ivCurrentPrayerIcon = prayerInclude.findViewById(R.id.ivCurrentPrayerIcon)
         tvCurrentPrayer = prayerInclude.findViewById(R.id.tvCurrentPrayer)

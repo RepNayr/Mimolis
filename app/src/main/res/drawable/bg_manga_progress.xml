@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@android:id/background">
+        <shape android:shape="rectangle">
+            <solid android:color="#FAF9F5" />
+            <stroke android:width="2dp" android:color="#191817" />
+        </shape>
+    </item>
+    <item android:id="@android:id/progress">
+        <clip>
+            <shape android:shape="rectangle">
+                <solid android:color="#E93649" />
+                <stroke android:width="2dp" android:color="#191817" />
+            </shape>
+        </clip>
+    </item>
+</layer-list>
