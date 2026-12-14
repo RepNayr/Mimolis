@@ -273,12 +273,19 @@ class MainActivity : AppCompatActivity() {
         return try {
             val geocoder = Geocoder(this, Locale.getDefault())
             val addresses = geocoder.getFromLocation(lat, lon, 1)
-            addresses?.firstOrNull()?.let {
+            val rawCity = addresses?.firstOrNull()?.let {
                 it.locality ?: it.subAdminArea ?: it.adminArea ?: it.countryName
             } ?: "Jakarta"
+            sanitizeCityName(rawCity)
         } catch (e: Exception) {
             "Jakarta"
         }
+    }
+
+    private fun sanitizeCityName(city: String): String {
+        return city.replace(Regex("(?i)\\bkecamatan\\b\\s*"), "")
+            .replace(Regex("(?i)\\bkec\\.\\s*"), "")
+            .trim()
     }
 
     override fun onResume() {

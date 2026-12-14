@@ -380,13 +380,20 @@ class VideoHeroCardView @JvmOverloads constructor(
         return try {
             val geocoder = Geocoder(context, Locale.getDefault())
             val addresses = geocoder.getFromLocation(lat, lon, 1)
-            addresses?.firstOrNull()?.let {
+            val rawCity = addresses?.firstOrNull()?.let {
                 it.locality ?: it.subAdminArea ?: it.adminArea ?: it.countryName
             } ?: "Unknown"
+            sanitizeCityName(rawCity)
         } catch (e: Exception) {
             Log.e(TAG, "Geocoder failed to resolve city", e)
             "Unknown"
         }
+    }
+
+    private fun sanitizeCityName(city: String): String {
+        return city.replace(Regex("(?i)\\bkecamatan\\b\\s*"), "")
+            .replace(Regex("(?i)\\bkec\\.\\s*"), "")
+            .trim()
     }
 
     @SuppressLint("SetTextI18n")

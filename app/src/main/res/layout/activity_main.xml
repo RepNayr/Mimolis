@@ -6,10 +6,18 @@
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/bg_warm_cream"
     android:clipChildren="false"
     android:clipToPadding="false"
     tools:context=".MainActivity">
+
+    <!-- GLOBAL FINE HALFTONE MANGA PRINT BACKGROUND -->
+    <com.mimolis.app.HalftoneBackgroundView
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_constraintTop_toTopOf="parent"
+        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintEnd_toEndOf="parent" />
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/scrollView"

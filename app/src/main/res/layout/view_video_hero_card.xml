@@ -9,6 +9,7 @@
 
     <!-- Solid Black Hard Comic Shadow (4dp down-right) -->
     <View
+        android:id="@+id/heroCardShadow"
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_marginStart="4dp"
@@ -61,6 +62,17 @@
                 app:resize_mode="zoom"
                 app:use_controller="false" />
 
+            <!-- Subtle Gradient Overlay for High Contrast Text & Icons -->
+            <View
+                android:id="@+id/videoGradientOverlay"
+                android:layout_width="0dp"
+                android:layout_height="0dp"
+                android:background="@drawable/bg_hero_card_overlay"
+                app:layout_constraintBottom_toBottomOf="@id/ratioAnchor"
+                app:layout_constraintEnd_toEndOf="@id/ratioAnchor"
+                app:layout_constraintStart_toStartOf="@id/ratioAnchor"
+                app:layout_constraintTop_toTopOf="@id/ratioAnchor" />
+
             <!-- Static Poster Fallback ImageView -->
             <ImageView
                 android:id="@+id/ivPosterFallback"
@@ -74,18 +86,15 @@
                 app:layout_constraintStart_toStartOf="@id/ratioAnchor"
                 app:layout_constraintTop_toTopOf="@id/ratioAnchor" />
 
-            <!-- TOP-LEFT: Time Chip -->
+            <!-- TOP-LEFT: Time Container (Borderless Direct Overlay) -->
             <LinearLayout
                 android:id="@+id/chipTime"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
+                android:layout_marginStart="12dp"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_manga_chip"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
                 app:layout_constraintStart_toStartOf="@id/ratioAnchor"
                 app:layout_constraintTop_toTopOf="@id/ratioAnchor">
 
@@ -94,56 +103,60 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif"
-                    android:textStyle="bold"
                     android:includeFontPadding="false"
-                    android:textColor="#191817"
-                    android:textSize="10sp"
+                    android:shadowColor="#191817"
+                    android:shadowDx="1.5"
+                    android:shadowDy="1.5"
+                    android:shadowRadius="1.0"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
                     tools:text="14:32" />
             </LinearLayout>
 
-            <!-- TOP-LEFT: Battery Chip -->
+            <!-- TOP-LEFT: Battery Container (Borderless Direct Overlay) -->
             <LinearLayout
                 android:id="@+id/chipBattery"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="10dp"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_manga_chip"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
                 app:layout_constraintStart_toEndOf="@id/chipTime"
                 app:layout_constraintTop_toTopOf="@id/ratioAnchor">
 
                 <ImageView
                     android:id="@+id/ivBatteryIcon"
-                    android:layout_width="12dp"
-                    android:layout_height="12dp"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
                     android:layout_marginEnd="4dp"
                     android:src="@drawable/ic_battery_full"
-                    app:tint="#191817" />
+                    app:tint="#FFFFFF" />
 
                 <TextView
                     android:id="@+id/tvBatteryPct"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif"
-                    android:textStyle="bold"
                     android:includeFontPadding="false"
-                    android:textColor="#191817"
-                    android:textSize="10sp"
+                    android:shadowColor="#191817"
+                    android:shadowDx="1.5"
+                    android:shadowDy="1.5"
+                    android:shadowRadius="1.0"
+                    android:textColor="#FFFFFF"
+                    android:textSize="10.5sp"
+                    android:textStyle="bold"
                     tools:text="85%" />
             </LinearLayout>
 
-            <!-- TOP-RIGHT: Audio Control Button -->
+            <!-- TOP-RIGHT: Audio Control Button (Borderless Touch Target) -->
             <FrameLayout
                 android:id="@+id/btnAudioControl"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:layout_marginTop="8dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginTop="6dp"
                 android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_manga_chip"
                 android:clickable="true"
                 android:focusable="true"
                 app:layout_constraintEnd_toEndOf="@id/ratioAnchor"
@@ -151,25 +164,22 @@
 
                 <ImageView
                     android:id="@+id/ivAudioIcon"
-                    android:layout_width="16dp"
-                    android:layout_height="16dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_gravity="center"
                     android:src="@drawable/ic_volume_up"
-                    app:tint="#191817" />
+                    app:tint="#FFFFFF" />
             </FrameLayout>
 
-            <!-- TOP-RIGHT: MIMOLIS Badge Chip -->
+            <!-- TOP-RIGHT: MIMOLIS Badge (Borderless Direct Overlay) -->
             <LinearLayout
                 android:id="@+id/chipMimolis"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:layout_marginEnd="6dp"
-                android:background="@drawable/bg_manga_chip"
+                android:layout_marginEnd="8dp"
                 android:gravity="center"
                 android:orientation="horizontal"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
                 app:layout_constraintEnd_toStartOf="@id/btnAudioControl"
                 app:layout_constraintTop_toTopOf="@id/ratioAnchor">
 
@@ -179,26 +189,30 @@
                     android:layout_height="wrap_content"
                     android:fontFamily="@font/proxime"
                     android:includeFontPadding="false"
+                    android:shadowColor="#191817"
+                    android:shadowDx="1.5"
+                    android:shadowDy="1.5"
+                    android:shadowRadius="1.0"
                     android:text="MIMOLIS"
                     android:textColor="#E93649"
-                    android:textSize="10sp"
+                    android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- BOTTOM-LEFT: User Identity Component -->
+            <!-- BOTTOM-LEFT: User Identity Component (Borderless Direct Overlay) -->
             <com.google.android.material.imageview.ShapeableImageView
                 android:id="@+id/ivUserLogo"
-                android:layout_width="44dp"
-                android:layout_height="44dp"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
                 android:layout_marginStart="12dp"
                 android:layout_marginBottom="10dp"
-                android:background="@drawable/bg_manga_chip"
-                android:padding="2dp"
                 android:scaleType="centerCrop"
                 android:src="@drawable/logo_apk"
                 app:layout_constraintBottom_toBottomOf="@id/ratioAnchor"
                 app:layout_constraintStart_toStartOf="@id/ratioAnchor"
-                app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle" />
+                app:shapeAppearanceOverlay="@style/ShapeAppearance.Circle"
+                app:strokeColor="#FFFFFF"
+                app:strokeWidth="1.5dp" />
 
             <LinearLayout
                 android:id="@+id/containerIdentityText"
@@ -217,13 +231,17 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:ellipsize="end"
+                    android:fontFamily="sans-serif"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:fontFamily="sans-serif"
-                    android:textStyle="bold"
+                    android:shadowColor="#191817"
+                    android:shadowDx="1.5"
+                    android:shadowDy="1.5"
+                    android:shadowRadius="1.0"
                     android:text="User"
-                    android:textColor="#191817"
-                    android:textSize="14sp" />
+                    android:textColor="#FFFFFF"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvDate"
@@ -231,47 +249,52 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
                     android:ellipsize="end"
+                    android:fontFamily="sans-serif"
                     android:includeFontPadding="false"
                     android:maxLines="1"
-                    android:fontFamily="sans-serif"
-                    android:textColor="#68625B"
-                    android:textSize="9sp"
+                    android:shadowColor="#191817"
+                    android:shadowDx="1.5"
+                    android:shadowDy="1.5"
+                    android:shadowRadius="1.0"
+                    android:textColor="#FAF9F5"
+                    android:textSize="9.5sp"
                     tools:text="Saturday, November 28, 2026" />
             </LinearLayout>
 
-            <!-- BOTTOM-RIGHT: Weather Chip -->
+            <!-- BOTTOM-RIGHT: Weather Container (Borderless Direct Overlay) -->
             <LinearLayout
                 android:id="@+id/chipWeather"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginEnd="10dp"
-                android:layout_marginBottom="10dp"
-                android:background="@drawable/bg_manga_chip"
+                android:layout_marginEnd="12dp"
+                android:layout_marginBottom="12dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal"
-                android:paddingHorizontal="8dp"
-                android:paddingVertical="4dp"
                 app:layout_constraintBottom_toBottomOf="@id/ratioAnchor"
                 app:layout_constraintEnd_toEndOf="@id/ratioAnchor">
 
                 <ImageView
                     android:id="@+id/ivWeatherIcon"
-                    android:layout_width="14dp"
-                    android:layout_height="14dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:layout_marginEnd="4dp"
                     android:src="@drawable/ic_weather_unknown"
-                    app:tint="#191817" />
+                    app:tint="#FFFFFF" />
 
                 <TextView
                     android:id="@+id/tvTemperature"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif"
-                    android:textStyle="bold"
                     android:includeFontPadding="false"
+                    android:shadowColor="#191817"
+                    android:shadowDx="1.5"
+                    android:shadowDy="1.5"
+                    android:shadowRadius="1.0"
                     android:text="--°C"
-                    android:textColor="#191817"
-                    android:textSize="10sp" />
+                    android:textColor="#FFFFFF"
+                    android:textSize="11sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvCity"
@@ -279,13 +302,17 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:ellipsize="end"
-                    android:maxLines="1"
-                    android:maxWidth="80dp"
                     android:fontFamily="sans-serif"
                     android:includeFontPadding="false"
-                    android:text="--"
-                    android:textColor="#68625B"
-                    android:textSize="10sp" />
+                    android:maxLines="1"
+                    android:maxWidth="90dp"
+                    android:shadowColor="#191817"
+                    android:shadowDx="1.5"
+                    android:shadowDy="1.5"
+                    android:shadowRadius="1.0"
+                    android:textColor="#FAF9F5"
+                    android:textSize="10sp"
+                    tools:text="Purwoharjo" />
             </LinearLayout>
 
         </androidx.constraintlayout.widget.ConstraintLayout>

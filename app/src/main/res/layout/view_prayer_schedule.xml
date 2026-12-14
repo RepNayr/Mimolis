@@ -96,7 +96,7 @@
         app:layout_constraintEnd_toEndOf="parent" />
 
     <!-- COMIC PANEL CONTAINER WITH SOLID BLACK SHADOW -->
-    <FrameLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
@@ -109,166 +109,47 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintBottom_toBottomOf="parent">
 
-        <!-- Solid Black Hard Shadow (4dp down-right) -->
+        <!-- Solid Black Hard Shadow (4dp down-right) constrained directly to card -->
         <View
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
+            android:id="@+id/cardShadowView"
+            android:layout_width="0dp"
+            android:layout_height="0dp"
             android:layout_marginStart="4dp"
             android:layout_marginTop="4dp"
-            android:background="#191817" />
+            android:background="#191817"
+            app:layout_constraintTop_toTopOf="@id/cardPrayerSchedule"
+            app:layout_constraintBottom_toBottomOf="@id/cardPrayerSchedule"
+            app:layout_constraintStart_toStartOf="@id/cardPrayerSchedule"
+            app:layout_constraintEnd_toEndOf="@id/cardPrayerSchedule" />
 
-        <!-- UNIFIED PRAYER MANGA PANEL -->
+        <!-- RESTORED AQUATIC COMPOSITION PRAYER MANGA PANEL -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/cardPrayerSchedule"
-            android:layout_width="match_parent"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             app:cardBackgroundColor="#FAF9F5"
             app:cardCornerRadius="4dp"
             app:cardElevation="0dp"
             app:strokeColor="#191817"
-            app:strokeWidth="2dp">
+            app:strokeWidth="2dp"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintEnd_toEndOf="parent">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="vertical">
+                android:orientation="vertical"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="14dp">
 
-                <!-- PRIMARY COUNTDOWN FOCUS AREA -->
-                <FrameLayout
-                    android:id="@+id/layoutCountdownFocusArea"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-
-                    <!-- Manga Radial Sunburst Background Texture -->
-                    <com.mimolis.app.MangaSunburstView
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:gravity="center_horizontal"
-                        android:orientation="vertical"
-                        android:paddingHorizontal="16dp"
-                        android:paddingTop="18dp"
-                        android:paddingBottom="14dp">
-
-                        <!-- Current Prayer Ongoing Info Row -->
-                        <LinearLayout
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:gravity="center_vertical"
-                            android:orientation="horizontal"
-                            android:background="@drawable/bg_manga_chip"
-                            android:paddingHorizontal="10dp"
-                            android:paddingVertical="4dp">
-
-                            <ImageView
-                                android:id="@+id/ivCurrentPrayerIcon"
-                                android:layout_width="16dp"
-                                android:layout_height="16dp"
-                                android:layout_marginEnd="6dp"
-                                android:src="@drawable/ic_prayer_maghrib"
-                                android:contentDescription="@string/prayer_current_icon_desc"
-                                app:tint="#191817" />
-
-                            <TextView
-                                android:id="@+id/tvCurrentPrayerHeader"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:fontFamily="sans-serif-medium"
-                                android:text="@string/prayer_ongoing_header"
-                                android:textColor="#68625B"
-                                android:textSize="10sp"
-                                android:textStyle="bold" />
-
-                            <TextView
-                                android:id="@+id/tvCurrentPrayer"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginStart="4dp"
-                                android:fontFamily="sans-serif"
-                                android:textColor="#191817"
-                                android:textSize="11sp"
-                                android:textStyle="bold"
-                                tools:text="MAGHRIB" />
-
-                        </LinearLayout>
-
-                        <!-- BIG COUNTDOWN NUMERALS FOCUS (36sp bold ink with red offset shadow) -->
-                        <TextView
-                            android:id="@+id/tvCountdown"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="10dp"
-                            android:fontFamily="@font/nasalization_rg"
-                            android:fontFeatureSettings="tnum"
-                            android:textColor="#191817"
-                            android:shadowColor="#E93649"
-                            android:shadowDx="3"
-                            android:shadowDy="3"
-                            android:shadowRadius="0.1"
-                            android:textSize="36sp"
-                            android:textStyle="bold"
-                            android:includeFontPadding="false"
-                            tools:text="00:45:12" />
-
-                        <!-- NEXT PRAYER CAPTION -->
-                        <TextView
-                            android:id="@+id/tvNextPrayer"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:fontFamily="sans-serif-medium"
-                            android:letterSpacing="0.08"
-                            android:textColor="#68625B"
-                            android:textSize="11sp"
-                            android:textStyle="bold"
-                            tools:text="MENUJU ISYA" />
-
-                        <!-- SQUARE TRACK PROGRESS BAR -->
-                        <ProgressBar
-                            android:id="@+id/pbPrayerProgress"
-                            style="?android:attr/progressBarStyleHorizontal"
-                            android:layout_width="match_parent"
-                            android:layout_height="8dp"
-                            android:layout_marginTop="12dp"
-                            android:max="1000"
-                            android:progress="0"
-                            android:progressDrawable="@drawable/bg_manga_progress" />
-
-                        <!-- STATUS INDICATOR FOR OFFLINE / ERRORS -->
-                        <TextView
-                            android:id="@+id/tvPrayerStatusIndicator"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
-                            android:gravity="center"
-                            android:fontFamily="sans-serif"
-                            android:textColor="@color/status_warning"
-                            android:textSize="10sp"
-                            android:visibility="gone"
-                            tools:text="Data Offline (Jakarta)" />
-
-                    </LinearLayout>
-
-                </FrameLayout>
-
-                <!-- SUBTLE 2DP INK DIVIDER LINE -->
-                <View
-                    android:id="@+id/dividerPrayer"
-                    android:layout_width="match_parent"
-                    android:layout_height="2dp"
-                    android:background="#191817" />
-
-                <!-- 5 EVENLY DISTRIBUTED PRAYER SCHEDULE COLUMNS -->
+                <!-- TOP SECTION: 5 EVENLY DISTRIBUTED PRAYER SCHEDULE COLUMNS -->
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="horizontal"
                     android:baselineAligned="false"
-                    android:paddingHorizontal="8dp"
-                    android:paddingVertical="14dp"
+                    android:orientation="horizontal"
                     android:weightSum="5">
 
                     <!-- 1. IMSAK -->
@@ -282,8 +163,8 @@
 
                         <ImageView
                             android:id="@+id/ivImsakIcon"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
                             android:contentDescription="@string/prayer_imsak"
                             android:src="@drawable/ic_prayer_imsak"
                             app:tint="@color/graphite_main" />
@@ -292,7 +173,7 @@
                             android:id="@+id/tvImsakLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="4dp"
                             android:fontFamily="sans-serif-medium"
                             android:text="@string/prayer_imsak"
                             android:textColor="@color/text_graphite_secondary"
@@ -321,8 +202,8 @@
 
                         <ImageView
                             android:id="@+id/ivSubuhIcon"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
                             android:contentDescription="@string/prayer_subuh"
                             android:src="@drawable/ic_prayer_subuh"
                             app:tint="@color/graphite_main" />
@@ -331,7 +212,7 @@
                             android:id="@+id/tvSubuhLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="4dp"
                             android:fontFamily="sans-serif-medium"
                             android:text="@string/prayer_subuh"
                             android:textColor="@color/text_graphite_secondary"
@@ -360,8 +241,8 @@
 
                         <ImageView
                             android:id="@+id/ivDzuhurIcon"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
                             android:contentDescription="@string/prayer_dzuhur"
                             android:src="@drawable/ic_prayer_dzuhur"
                             app:tint="@color/graphite_main" />
@@ -370,7 +251,7 @@
                             android:id="@+id/tvDzuhurLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="4dp"
                             android:fontFamily="sans-serif-medium"
                             android:text="@string/prayer_dzuhur"
                             android:textColor="@color/text_graphite_secondary"
@@ -399,8 +280,8 @@
 
                         <ImageView
                             android:id="@+id/ivAsharIcon"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
                             android:contentDescription="@string/prayer_ashar"
                             android:src="@drawable/ic_prayer_ashar"
                             app:tint="@color/graphite_main" />
@@ -409,7 +290,7 @@
                             android:id="@+id/tvAsharLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="4dp"
                             android:fontFamily="sans-serif-medium"
                             android:text="@string/prayer_ashar"
                             android:textColor="@color/text_graphite_secondary"
@@ -438,8 +319,8 @@
 
                         <ImageView
                             android:id="@+id/ivMaghribIcon"
-                            android:layout_width="20dp"
-                            android:layout_height="20dp"
+                            android:layout_width="18dp"
+                            android:layout_height="18dp"
                             android:contentDescription="@string/prayer_maghrib"
                             android:src="@drawable/ic_prayer_maghrib"
                             app:tint="@color/graphite_main" />
@@ -448,7 +329,7 @@
                             android:id="@+id/tvMaghribLabel"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="6dp"
+                            android:layout_marginTop="4dp"
                             android:fontFamily="sans-serif-medium"
                             android:text="@string/prayer_maghrib"
                             android:textColor="@color/text_graphite_secondary"
@@ -468,10 +349,144 @@
 
                 </LinearLayout>
 
+                <!-- MIDDLE SECTION: SOLID 2DP INK SEPARATOR LINE -->
+                <View
+                    android:id="@+id/dividerPrayer"
+                    android:layout_width="match_parent"
+                    android:layout_height="2dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="12dp"
+                    android:background="#191817" />
+
+                <!-- BOTTOM SECTION: RESTORED AQUATIC HORIZONTAL LAYOUT -->
+                <androidx.constraintlayout.widget.ConstraintLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <!-- LEFT: CURRENT PRAYER ICON TILE & NAME -->
+                    <LinearLayout
+                        android:id="@+id/layoutCurrentPrayerInfo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal"
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent">
+
+                        <!-- Icon Tile Frame -->
+                        <FrameLayout
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
+                            android:background="@drawable/bg_manga_chip">
+
+                            <ImageView
+                                android:id="@+id/ivCurrentPrayerIcon"
+                                android:layout_width="18dp"
+                                android:layout_height="18dp"
+                                android:layout_gravity="center"
+                                android:contentDescription="@string/prayer_current_icon_desc"
+                                android:src="@drawable/ic_prayer_maghrib"
+                                app:tint="#E93649" />
+                        </FrameLayout>
+
+                        <!-- Header & Prayer Name -->
+                        <LinearLayout
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/tvCurrentPrayerHeader"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif-medium"
+                                android:text="@string/prayer_ongoing_header"
+                                android:textColor="#68625B"
+                                android:textSize="9sp"
+                                android:textStyle="bold" />
+
+                            <TextView
+                                android:id="@+id/tvCurrentPrayer"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:fontFamily="sans-serif"
+                                android:textColor="#191817"
+                                android:textSize="15sp"
+                                android:textStyle="bold"
+                                tools:text="MAGHRIB" />
+                        </LinearLayout>
+
+                    </LinearLayout>
+
+                    <!-- RIGHT: COUNTDOWN & NEXT PRAYER LABEL -->
+                    <LinearLayout
+                        android:id="@+id/layoutCountdownInfo"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:gravity="end"
+                        android:orientation="vertical"
+                        app:layout_constraintEnd_toEndOf="parent"
+                        app:layout_constraintTop_toTopOf="parent"
+                        app:layout_constraintBottom_toBottomOf="parent">
+
+                        <TextView
+                            android:id="@+id/tvCountdown"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:fontFamily="@font/nasalization_rg"
+                            android:fontFeatureSettings="tnum"
+                            android:includeFontPadding="false"
+                            android:textColor="#191817"
+                            android:textSize="18sp"
+                            android:textStyle="bold"
+                            tools:text="00:45:12" />
+
+                        <TextView
+                            android:id="@+id/tvNextPrayer"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginTop="2dp"
+                            android:fontFamily="sans-serif-medium"
+                            android:letterSpacing="0.04"
+                            android:textColor="#68625B"
+                            android:textSize="9sp"
+                            android:textStyle="bold"
+                            tools:text="UP NEXT: ISYA" />
+
+                    </LinearLayout>
+
+                </androidx.constraintlayout.widget.ConstraintLayout>
+
+                <!-- SQUARE TRACK PROGRESS BAR -->
+                <ProgressBar
+                    android:id="@+id/pbPrayerProgress"
+                    style="?android:attr/progressBarStyleHorizontal"
+                    android:layout_width="match_parent"
+                    android:layout_height="6dp"
+                    android:layout_marginTop="10dp"
+                    android:max="1000"
+                    android:progress="0"
+                    android:progressDrawable="@drawable/bg_manga_progress" />
+
+                <!-- STATUS INDICATOR FOR OFFLINE / ERRORS -->
+                <TextView
+                    android:id="@+id/tvPrayerStatusIndicator"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:gravity="center"
+                    android:fontFamily="sans-serif"
+                    android:textColor="@color/status_warning"
+                    android:textSize="10sp"
+                    android:visibility="gone"
+                    tools:text="Data Offline (Jakarta)" />
+
             </LinearLayout>
 
         </com.google.android.material.card.MaterialCardView>
 
-    </FrameLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
