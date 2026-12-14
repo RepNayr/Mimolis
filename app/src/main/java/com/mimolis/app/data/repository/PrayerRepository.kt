@@ -35,46 +35,48 @@ class PrayerRepository private constructor(context: Context) {
             if (response.isSuccessful && response.body()?.code == 200) {
                 val timings = response.body()?.data?.timings
                 if (timings != null) {
-                    val imsak = cleanTime(timings.imsak) ?: "04:41"
-                    val subuh = cleanTime(timings.fajr) ?: "04:51"
-                    val dzuhur = cleanTime(timings.dhuhr) ?: "11:56"
-                    val ashar = cleanTime(timings.asr) ?: "15:18"
-                    val maghrib = cleanTime(timings.maghrib) ?: "17:55"
-                    val isya = cleanTime(timings.isha) ?: "19:05"
+                    val imsak = cleanTime(timings.imsak)
+                    val subuh = cleanTime(timings.fajr)
+                    val dzuhur = cleanTime(timings.dhuhr)
+                    val ashar = cleanTime(timings.asr)
+                    val maghrib = cleanTime(timings.maghrib)
+                    val isya = cleanTime(timings.isha)
 
-                    val schedule = PrayerSchedule(
-                        dateKey = dateKey,
-                        cityName = safeCity,
-                        latitude = latitude,
-                        longitude = longitude,
-                        imsak = imsak,
-                        subuh = subuh,
-                        dzuhur = dzuhur,
-                        ashar = ashar,
-                        maghrib = maghrib,
-                        isya = isya,
-                        isCached = false,
-                        updatedAt = System.currentTimeMillis()
-                    )
+                    if (imsak != null && subuh != null && dzuhur != null && ashar != null && maghrib != null && isya != null) {
+                        val schedule = PrayerSchedule(
+                            dateKey = dateKey,
+                            cityName = safeCity,
+                            latitude = latitude,
+                            longitude = longitude,
+                            imsak = imsak,
+                            subuh = subuh,
+                            dzuhur = dzuhur,
+                            ashar = ashar,
+                            maghrib = maghrib,
+                            isya = isya,
+                            isCached = false,
+                            updatedAt = System.currentTimeMillis()
+                        )
 
-                    // Persist to local cache and update last location
-                    saveToCache(schedule)
-                    PrayerPreferences.saveLastLocation(context, latitude, longitude, safeCity)
+                        // Persist to local cache and update last location
+                        saveToCache(schedule)
+                        PrayerPreferences.saveLastLocation(context, latitude, longitude, safeCity)
 
-                    return@withContext Result.success(schedule)
+                        return@withContext Result.success(schedule)
+                    }
                 }
             }
         } catch (e: Exception) {
             // Network or parsing error, proceed to fallback cache
         }
 
-        // 2. Fallback to cached schedule
+        // 2. Fallback to cached schedule matching dateKey
         val cached = getCachedSchedule(dateKey, safeCity)
         if (cached != null) {
             return@withContext Result.success(cached.copy(isCached = true))
         }
 
-        return@withContext Result.failure(Exception("Unable to fetch prayer schedule (Offline)"))
+        return@withContext Result.failure(Exception("Unable to fetch prayer schedule (Offline or invalid data)"))
     }
 
     private fun saveToCache(schedule: PrayerSchedule) {
@@ -95,12 +97,14 @@ class PrayerRepository private constructor(context: Context) {
 
     private fun getCachedSchedule(dateKey: String, city: String): PrayerSchedule? {
         val cachedDate = prefs.getString(KEY_CACHE_DATE, null) ?: return null
-        val imsak = prefs.getString(KEY_IMSAK, "04:41") ?: "04:41"
-        val subuh = prefs.getString(KEY_SUBUH, "04:51") ?: "04:51"
-        val dzuhur = prefs.getString(KEY_DZUHUR, "11:56") ?: "11:56"
-        val ashar = prefs.getString(KEY_ASHAR, "15:18") ?: "15:18"
-        val maghrib = prefs.getString(KEY_MAGHRIB, "17:55") ?: "17:55"
-        val isya = prefs.getString(KEY_ISYA, "19:05") ?: "19:05"
+        if (cachedDate != dateKey) return null // Reject cache from a different date
+
+        val imsak = prefs.getString(KEY_IMSAK, null) ?: return null
+        val subuh = prefs.getString(KEY_SUBUH, null) ?: return null
+        val dzuhur = prefs.getString(KEY_DZUHUR, null) ?: return null
+        val ashar = prefs.getString(KEY_ASHAR, null) ?: return null
+        val maghrib = prefs.getString(KEY_MAGHRIB, null) ?: return null
+        val isya = prefs.getString(KEY_ISYA, null) ?: return null
 
         return PrayerSchedule(
             dateKey = cachedDate,

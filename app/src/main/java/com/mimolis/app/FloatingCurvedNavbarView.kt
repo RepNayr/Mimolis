@@ -243,15 +243,22 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
         val bodyH = dpToPx(navBarHeight).toFloat()
         val barTop = height - dpToPx(4) - bodyH
 
-        // Ball center X = ballX = notchCenterX
-        val left = ballX - ballSizePx / 2f
+        val w = width.toFloat()
+        val nw = dpToPx(28).toFloat()
+        val rTopLeft = dpToPx(10).toFloat()
+        val rTopRight = dpToPx(10).toFloat()
+        val minCx = nw + rTopLeft
+        val maxCx = w - nw - rTopRight
+        val clampedCx = ballX.coerceIn(minCx, maxCx)
+
+        val left = clampedCx - ballSizePx / 2f
         val top = barTop - dpToPx(23) + ballYOffset
         ballView.x = left
         ballView.y = top
 
         // Active label X, Y positioned inside navbar body below the notch
         val labelW = activeLabelView.measuredWidth.takeIf { it > 0 } ?: dpToPx(40)
-        activeLabelView.x = notchCenterX - labelW / 2f
+        activeLabelView.x = clampedCx - labelW / 2f
         activeLabelView.y = barTop + dpToPx(28).toFloat()
     }
 
@@ -270,23 +277,24 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
 
         val w = width.toFloat()
         val h = height.toFloat()
-        val bodyW = w - dpToPx(4)
+        val bodyW = w
         val bodyH = dpToPx(navBarHeight).toFloat()
         val barTop = h - dpToPx(4) - bodyH
 
         backgroundPath.reset()
 
-        val cx = notchCenterX
         val nw = dpToPx(28).toFloat() // 56dp total notch width
         val nd = dpToPx(18).toFloat() // 18dp notch depth
 
-        // Responsive corner radius math preventing any corner/notch collision at Tab 0 and Tab 4
-        val leftSpace = cx
-        val rightSpace = bodyW - cx
-
-        val rTopLeft = (leftSpace - nw).coerceAtMost(dpToPx(12).toFloat()).coerceAtLeast(dpToPx(4).toFloat())
-        val rTopRight = (rightSpace - nw).coerceAtMost(dpToPx(12).toFloat()).coerceAtLeast(dpToPx(4).toFloat())
+        val rTopLeft = dpToPx(10).toFloat()
+        val rTopRight = dpToPx(10).toFloat()
         val rBottom = dpToPx(16).toFloat()
+
+        // Clamp notchCenterX so notch never overflows rounded corners
+        val minCx = nw + rTopLeft
+        val maxCx = bodyW - nw - rTopRight
+        val clampedCx = notchCenterX.coerceIn(minCx, maxCx)
+        val cx = clampedCx
 
         // 1. Top-left corner start
         backgroundPath.moveTo(rTopLeft, barTop)
@@ -323,7 +331,7 @@ class FloatingCurvedNavbarView @JvmOverloads constructor(
 
         backgroundPath.close()
 
-        // 1. Draw hard black shadow (offset 4dp down-right) clipped outside body so it DOES NOT bleed into notch
+        // 1. Draw hard black shadow (offset 4dp down-right)
         shadowPath.reset()
         shadowPath.addPath(backgroundPath)
         shadowPath.offset(dpToPx(4).toFloat(), dpToPx(4).toFloat())
